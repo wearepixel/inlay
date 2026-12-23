@@ -21,4 +21,4 @@ it('never stores a file that is not an image, whatever the field is called', fun
         ->assertHasErrors();
 
     expect(Storage::disk('public')->allFiles('inlay'))->toBe([]);
-})->with([PageEditor::class, SiteSettingsEditor::class])->with(['plain name' => 'logo', 'escaped dot' => 'a\.b', 'wildcard' => '*']);
+})->with(['page editor' => PageEditor::class, 'site settings' => SiteSettingsEditor::class])->with(['plain name' => 'logo', 'escaped dot' => 'a\.b', 'wildcard' => '*']);
