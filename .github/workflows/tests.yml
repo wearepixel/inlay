@@ -59,5 +59,11 @@ jobs:
       - name: Run static analysis
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
 
+      - name: Check the built rich text editor matches its source
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- resources/dist
+
       - name: Install and render without Livewire
         run: composer test:no-livewire

@@ -2068,3 +2068,144 @@ a.inlay-back-link {
     margin-top: 4px;
   }
 }
+
+.inlay-rich-text__box {
+  border: 1px solid var(--inlay-border-strong);
+  border-radius: var(--inlay-radius);
+  background: var(--inlay-surface);
+}
+
+.inlay-rich-text__box:focus-within {
+  border-color: var(--inlay-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--inlay-focus) 18%, transparent);
+}
+
+.inlay-rich-text__toolbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--inlay-border);
+  border-radius: var(--inlay-radius) var(--inlay-radius) 0 0;
+  background: var(--inlay-surface);
+}
+
+.inlay-rich-text__style {
+  height: 32px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--inlay-radius);
+  background: transparent;
+  color: var(--inlay-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.inlay-rich-text__style:focus-visible {
+  outline: 2px solid var(--inlay-focus);
+}
+
+.inlay-icon-button.is-active {
+  background: color-mix(in srgb, var(--inlay-accent) 10%, transparent);
+  color: var(--inlay-text);
+}
+
+.inlay-icon-button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.inlay-rich-text__link {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--inlay-border);
+  background: var(--inlay-bg);
+}
+
+.inlay-rich-text__link .inlay-field__error {
+  margin: 0;
+}
+
+.inlay-rich-text__link-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.inlay-rich-text__content .ProseMirror {
+  min-height: 140px;
+  padding: 12px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.inlay-rich-text__content .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+.inlay-rich-text__content .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
+.inlay-rich-text__content :is(p, ul, ol, blockquote, pre) {
+  margin: 0 0 10px;
+}
+
+.inlay-rich-text__content li > p {
+  margin: 0;
+}
+
+.inlay-rich-text__content :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.inlay-rich-text__content ul {
+  list-style: disc;
+}
+
+.inlay-rich-text__content ol {
+  list-style: decimal;
+}
+
+.inlay .inlay-rich-text__content :is(h2, h3, h4) {
+  margin: 16px 0 6px;
+  line-height: 1.3;
+}
+
+.inlay-rich-text__content h2 {
+  font-size: 19px;
+}
+
+.inlay-rich-text__content h3 {
+  font-size: 16px;
+}
+
+.inlay-rich-text__content h4 {
+  font-size: 14px;
+}
+
+.inlay-rich-text__content a {
+  color: var(--inlay-focus);
+  text-decoration: underline;
+}
+
+.inlay-rich-text__content blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--inlay-border-strong);
+  color: var(--inlay-text-muted);
+}
+
+.inlay-rich-text__content pre {
+  padding: 10px;
+  border-radius: var(--inlay-radius);
+  background: var(--inlay-bg);
+  font-family: var(--inlay-font-mono);
+  font-size: 12px;
+}

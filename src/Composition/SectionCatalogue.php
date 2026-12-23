@@ -31,7 +31,7 @@ final class SectionCatalogue
         'toggle' => 'true or false',
         'select' => 'one of the option values',
         'image' => 'image path returned by inlay-upload-image, or "" for none',
-        'link' => 'object {"label": string, "url": string, "openInNewTab": boolean}; url must be relative, http(s) or mailto',
+        'link' => 'object {"label": string, "url": string, "openInNewTab": boolean}; url must be relative, http(s), mailto or tel',
         'repeater' => 'list of objects, each shaped by item_settings',
         'group' => 'object shaped by item_settings',
         'blocks' => 'list of {"type": one of allowed_blocks, "settings": object shaped by that block\'s settings}; order is display order',

@@ -37,7 +37,7 @@ final class SettingsCoercer
     /**
      * Consuming apps render a Link field's `url` straight into an `href`.
      * Blade escaping does not neutralise a `javascript:` scheme, so only
-     * http(s), mailto and scheme-less (relative) URLs are allowed.
+     * http(s), mailto, tel and scheme-less (relative) URLs are allowed.
      */
     public static function isAllowedUrlScheme(string $url): bool
     {
@@ -45,7 +45,7 @@ final class SettingsCoercer
             return true;
         }
 
-        return (bool) preg_match('/^(https?|mailto):/i', $url);
+        return (bool) preg_match('/^(https?|mailto|tel):/i', $url);
     }
 
     /**

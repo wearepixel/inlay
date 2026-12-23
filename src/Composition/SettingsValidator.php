@@ -194,7 +194,7 @@ final class SettingsValidator
         }
 
         if (is_string($value['url'] ?? null) && ! SettingsCoercer::isAllowedUrlScheme($value['url'])) {
-            $errors[] = new CompositionError("{$path}.url", 'Only http(s), mailto and relative URLs are allowed.');
+            $errors[] = new CompositionError("{$path}.url", 'Only http(s), mailto, tel and relative URLs are allowed.');
         }
 
         if (array_key_exists('openInNewTab', $value) && $value['openInNewTab'] !== null && ! is_bool($value['openInNewTab'])) {

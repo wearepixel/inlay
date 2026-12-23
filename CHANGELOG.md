@@ -17,3 +17,6 @@
 - Added `inlay.admin.timezone` for the dates editors see.
 - A field without a `label()` now gets one from its name.
 - Fixed: the page list's Previous and Next links lost the search and could lead to an error page.
+- Rich text fields now have a visual editor in place of an HTML box: headings, bold, italic, underline, lists, quotes, links and undo.
+- Fixed: rich text over 20,000 characters lost its end when saved.
+- Fixed: `tel:` links were removed from rich text and link fields.
