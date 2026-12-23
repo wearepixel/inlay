@@ -144,9 +144,9 @@ check('the <x-inlay::render> Blade component is registered', function (): bool {
 check("the package's migrations run", function (): bool {
     Artisan::call('migrate', ['--database' => 'testing', '--force' => true]);
 
-    return Schema::hasTable('pages')
-        && Schema::hasTable('page_sections')
-        && Schema::hasTable('page_revisions');
+    return Schema::hasTable('inlay_pages')
+        && Schema::hasTable('inlay_page_sections')
+        && Schema::hasTable('inlay_page_revisions');
 });
 
 check('a single-file section registers', function (): bool {
