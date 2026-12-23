@@ -107,11 +107,11 @@ return [
     | A string prefix (e.g. 'pages') scopes every Page under that segment
     | instead, which is both safer against route collisions and doesn't
     | need to be registered last. Method arguments passed to
-    | Inlay::pageRoutes() override this value - see https://wearepixel.com.au/docs/inlay/v1/routing.
+    | Inlay::pageRoutes() override this value - see https://wearepixel.com.au/docs/laravel-inlay/v1/routing.
     |
     | 'view' - the host-owned Blade view that renders a Page on a real
     | visit. Receives $page, $composition, and $context, exactly like
-    | Inlay::previewView() - see https://wearepixel.com.au/docs/inlay/v1/publishing-and-rendering.
+    | Inlay::previewView() - see https://wearepixel.com.au/docs/laravel-inlay/v1/publishing-and-rendering.
     |
     */
     'pages' => [

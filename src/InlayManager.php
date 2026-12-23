@@ -53,7 +53,7 @@ final class InlayManager
      * routes - a convenience for a host that wants both with no
      * per-group configuration. Equivalent to calling adminRoutes() and
      * pageRoutes() separately, which is what most hosts documented in
-     * docs/inlay/v1/routing actually want (pageRoutes() alone, or not at all,
+     * docs/laravel-inlay/v1/routing actually want (pageRoutes() alone, or not at all,
      * favouring their own application-owned routes instead).
      */
     public function routes(): void
@@ -120,7 +120,7 @@ final class InlayManager
      * Registers Inlay-owned public routing for published Pages - a single
      * route resolving any path against config('inlay.pages.view') (or the
      * $view argument), rendering it as a real Blade view your application
-     * owns entirely (docs/inlay/v1/routing). Inlay never registers this
+     * owns entirely (docs/laravel-inlay/v1/routing). Inlay never registers this
      * automatically; a host must opt in explicitly, and a root-level
      * (unprefixed) registration is a genuine catch-all that must be
      * registered last, after the host's own routes.
@@ -237,7 +237,7 @@ final class InlayManager
      * than the database - a Page row never stores a route prefix, so
      * changing config('inlay.pages.prefix') (or the prefix argument to a
      * fresh pageRoutes() call) changes every Page's URL immediately,
-     * without touching a single Page row (docs/inlay/v1/routing).
+     * without touching a single Page row (docs/laravel-inlay/v1/routing).
      *
      * Uses the real named route when pageRoutes() has been registered in
      * this process (so nested paths generate correctly through Laravel's
@@ -296,7 +296,7 @@ final class InlayManager
      * composition - the same primitive both the public PagesController and
      * <x-inlay::render> use internally, also directly usable by a host
      * application that wants to embed a Page inside a route it already
-     * owns (docs/inlay/v1/routing). A Page with no revisions yet (never
+     * owns (docs/laravel-inlay/v1/routing). A Page with no revisions yet (never
      * published) renders as empty, exactly like an empty section list -
      * there is no "draft preview" meaning here, that's what
      * Inlay::previewView() is for.
@@ -316,7 +316,7 @@ final class InlayManager
      * Registers a Page Definition - developer-owned composition policy for
      * a kind of Page (which Sections it may contain, which are required or
      * locked, what a new Page of this kind starts with). See
-     * docs/inlay/v1/page-definitions. Every Section reference inside it is
+     * docs/laravel-inlay/v1/page-definitions. Every Section reference inside it is
      * validated immediately against the currently-registered Sections, so
      * register Page Definitions after registering Sections.
      *
@@ -341,7 +341,7 @@ final class InlayManager
      * Registers a single Blade file as an Inlay section - a second,
      * class-free authoring style compiling into the exact same
      * Definition a class + view section resolves to. See
-     * docs/inlay/v1/single-file-sections for the authoring syntax.
+     * docs/laravel-inlay/v1/single-file-sections for the authoring syntax.
      *
      * @param  string  $path  absolute path to the section's Blade file
      */

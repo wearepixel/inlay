@@ -182,7 +182,7 @@ final class SectionRegistry
      * Reverse lookup: the handle a class-based section is registered under -
      * used to normalise a Page Definition's `Hero::class`-style references
      * into the stable handle actually stored on a PageSection
-     * (docs/inlay/v1/page-definitions). A single-file section has no class to look
+     * (docs/laravel-inlay/v1/page-definitions). A single-file section has no class to look
      * up this way; reference it via SectionHandle::make() instead.
      *
      * @param  class-string<InlaySection>  $class

@@ -10,7 +10,7 @@ use WeArePixel\Inlay\Tests\Fixtures\BrowserHeroSection;
  * selected section's settings, never both at once) beside a dominant
  * preview - replacing the old permanent three-column layout. See
  * InlayManager... no, see resources/dist/inlay.js's inlayEditorSidebar and
- * docs/inlay/v1/editor for the interaction model this exercises.
+ * docs/laravel-inlay/v1/editor for the interaction model this exercises.
  */
 beforeEach(function () {
     config(['inlay.sections' => ['hero' => BrowserHeroSection::class]]);

@@ -299,7 +299,7 @@ final class PageEditor extends Component
         // section whose own section was deregistered since it was created -
         // checked before creating the duplicate row, not after, so a
         // rejection never leaves a partial write behind.
-        // docs/inlay/v1/page-definitions#locked
+        // docs/laravel-inlay/v1/page-definitions#locked
         if ($pageDefinition === null
             || ! $pageDefinition->allows($section->handle)
             || ! app(SectionRegistry::class)->hasHandle($section->handle)) {
@@ -350,7 +350,7 @@ final class PageEditor extends Component
         }
 
         // The *final* remaining instance of a required section can't be
-        // deleted - v0.1's chosen rule (docs/inlay/v1/page-definitions#required)
+        // deleted - v0.1's chosen rule (docs/laravel-inlay/v1/page-definitions#required)
         // is to prevent that outright rather than let the page go invalid
         // and rely solely on the publish gate to catch it, while still
         // allowing deletion when another instance of the same section
@@ -708,7 +708,7 @@ final class PageEditor extends Component
         // anything registered) leaves no rules to filter by - the picker
         // shows nothing rather than guessing, and the view surfaces a
         // developer-facing explanation instead of an editor-facing empty
-        // state (docs/inlay/v1/page-definitions#editor-guardrails).
+        // state (docs/laravel-inlay/v1/page-definitions#editor-guardrails).
         $allowedSections = match (true) {
             $pageDefinition === null => $sectionTypes->filter(fn () => false),
             $pageDefinition->isUnrestricted() => $sectionTypes,

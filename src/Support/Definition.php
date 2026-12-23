@@ -35,7 +35,7 @@ final readonly class Definition
         public Settings $settings,
         /**
          * Reserved for future settings-version migration (not yet
-         * implemented - see docs/inlay/v1/registering-sections). Always 1 today for both
+         * implemented - see docs/laravel-inlay/v1/registering-sections). Always 1 today for both
          * authoring styles.
          */
         public int $settingsVersion = 1,

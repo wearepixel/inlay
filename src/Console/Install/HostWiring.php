@@ -190,7 +190,7 @@ final class HostWiring
 
 /* Inlay's admin, in your brand. Applies where the admin renders inside your
    own layout (inlay.admin.layout). Every --inlay-* variable is listed at
-   https://wearepixel.com.au/docs/inlay */
+   https://wearepixel.com.au/docs/laravel-inlay */
 .inlay {
 {$lines}}
 
