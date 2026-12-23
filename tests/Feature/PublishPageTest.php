@@ -128,3 +128,13 @@ it('snapshots page-level metadata alongside sections', function () {
         ->and($revision->snapshot['meta_title'])->toBe('Welcome home')
         ->and($revision->snapshot['meta_description'])->toBe('The homepage.');
 });
+
+it('serves the newest version when two are published in the same second', function () {
+    $this->freezeSecond();
+    $page = Page::create(['title' => 'First', 'path' => 'home']);
+    app(PublishPage::class)->execute($page);
+    $page->update(['title' => 'Second']);
+    app(PublishPage::class)->execute($page);
+
+    expect($page->revisions()->first()->snapshot['title'])->toBe('Second');
+});
