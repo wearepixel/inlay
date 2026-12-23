@@ -227,6 +227,26 @@ return [
         'remove_item' => 'Remove :item',
     ],
 
+    'rich_text' => [
+        'toolbar' => 'Formatting for :field',
+        'style' => 'Text style',
+        'paragraph' => 'Paragraph',
+        'heading_2' => 'Heading 2',
+        'heading_3' => 'Heading 3',
+        'heading_4' => 'Heading 4',
+        'bold' => 'Bold',
+        'italic' => 'Italic',
+        'underline' => 'Underline',
+        'bullet_list' => 'Bulleted list',
+        'ordered_list' => 'Numbered list',
+        'blockquote' => 'Quote',
+        'link' => 'Link',
+        'undo' => 'Undo',
+        'redo' => 'Redo',
+        'apply_link' => 'Apply',
+        'link_invalid' => 'Enter a web address, a page path such as /contact, an email address, or tel: and a phone number.',
+    ],
+
     'blocks' => [
         'unknown' => 'Unknown block',
         'move_up' => 'Move :block up',

@@ -18,6 +18,7 @@ Route::get('/', fn () => redirect()->route('inlay.admin.pages.index'))->name('in
 
 Route::get('/assets/inlay.css', [InlayAssetController::class, 'css'])->name('assets.css');
 Route::get('/assets/inlay.js', [InlayAssetController::class, 'js'])->name('assets.js');
+Route::get('/assets/inlay-rich-text.js', [InlayAssetController::class, 'richText'])->name('assets.rich-text');
 
 Route::get('/pages', PageIndex::class)->name('pages.index');
 Route::get('/pages/create', PageCreate::class)->name('pages.create');

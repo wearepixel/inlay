@@ -3,6 +3,20 @@
  * components. No external libraries, no CDN dependency; Alpine itself
  * ships bundled with Livewire, which the admin already depends on.
  */
+const scripts = {};
+
+function loadScript(src) {
+  scripts[src] ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+
+  return scripts[src];
+}
+
 document.addEventListener("alpine:init", () => {
   /**
    * One <x-inlay::confirm> dialog serves every row on a screen. A button
@@ -609,6 +623,134 @@ document.addEventListener("alpine:init", () => {
    * instance - a developer's own naming convention, e.g. always calling
    * the advanced group "Advanced", is what makes that a sensible scope).
    */
+  Alpine.data("inlayRichText", ({ src, path, label, name }) => {
+    // Kept out of the component's data: Alpine's proxies break ProseMirror.
+    let editor = null;
+    let timer = null;
+    let stored = "";
+    // The editor's own version of what is stored, which can be written differently.
+    let unchanged = "";
+
+    return {
+      ready: false,
+      failed: false,
+      linking: false,
+      linkUrl: "",
+      linkNewTab: false,
+      linkInvalid: false,
+      active: {},
+
+      async init() {
+        const root = this.$root;
+
+        try {
+          await loadScript(src);
+        } catch {
+          this.failed = true;
+          return;
+        }
+
+        if (!root.isConnected) {
+          return;
+        }
+
+        stored = this.$wire.get(path) ?? "";
+        editor = window.InlayRichText.create({
+          element: this.$refs.content,
+          content: stored,
+          attributes: {
+            role: "textbox",
+            "aria-multiline": "true",
+            "aria-label": label,
+            "data-test": `setting-${name}`,
+          },
+          onChange: () => this.schedule(),
+          onState: () => {
+            if (editor) {
+              this.active = editor.state();
+            }
+          },
+        });
+        unchanged = editor.html();
+        this.active = editor.state();
+        this.ready = true;
+
+        this.$watch(
+          () => this.$wire.get(path) ?? "",
+          (html) => this.receive(html),
+        );
+      },
+
+      destroy() {
+        clearTimeout(timer);
+        editor?.destroy();
+        editor = null;
+      },
+
+      schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(() => this.save(), 400);
+      },
+
+      save() {
+        clearTimeout(timer);
+        timer = null;
+
+        const html = editor?.html();
+
+        if (html === undefined || html === unchanged) {
+          return;
+        }
+
+        stored = html;
+        unchanged = html;
+        this.$wire.set(path, html);
+      },
+
+      /** The server cleans what it stores, and moves items when one above is removed. */
+      receive(html) {
+        if (!editor || html === stored) {
+          return;
+        }
+
+        stored = html;
+
+        if (timer === null && !editor.isFocused()) {
+          editor.setHtml(html);
+          unchanged = editor.html();
+        }
+      },
+
+      run(command, ...args) {
+        editor[command](...args);
+      },
+
+      openLink() {
+        const link = editor.link();
+        this.linkUrl = link.href ?? "";
+        this.linkNewTab = link.target === "_blank";
+        this.linkInvalid = false;
+        this.linking = true;
+        this.$nextTick(() => this.$refs.url.focus());
+      },
+
+      applyLink() {
+        this.linkInvalid = !editor.setLink(this.linkUrl, this.linkNewTab);
+        this.linking = this.linkInvalid;
+      },
+
+      closeLink() {
+        this.linking = false;
+        editor.focus();
+      },
+
+      removeLink() {
+        this.linking = false;
+        editor.unlink();
+      },
+    };
+  });
+
   Alpine.data("inlayCollapsibleGroup", (name, collapsedByDefault) => ({
     collapsed: collapsedByDefault,
 

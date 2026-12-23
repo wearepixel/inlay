@@ -1,8 +1,16 @@
 {
   "name": "inlay-dev-tooling",
   "private": true,
-  "description": "Playwright browser binary for the Pest browser testing plugin used by this package's test suite only - not published, not a runtime dependency of Inlay itself.",
+  "description": "Builds resources/dist/inlay-rich-text.js, and installs the browser the test suite uses. Sites that install Inlay need neither.",
   "dependencies": {
     "playwright": "^1.62.1"
+  },
+  "scripts": {
+    "build": "node resources/js/build.mjs"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "esbuild": "^0.28.2"
   }
 }
