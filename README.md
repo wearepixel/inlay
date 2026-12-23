@@ -101,7 +101,14 @@ composer format            # Laravel Pint
 
 ## Building admin assets
 
-There is no build step. The admin's CSS and JavaScript (`resources/dist/inlay.css`, `resources/dist/inlay.js`) are hand-authored plain files, served directly by the package through its own asset route - no bundler, no CDN dependency, nothing to compile.
+Sites that install Inlay never build anything: the package serves its own CSS and JavaScript from `resources/dist`.
+
+`inlay.css` and `inlay.js` are written by hand. `inlay-rich-text.js` is the exception. It is [Tiptap](https://tiptap.dev), bundled from `resources/js/rich-text.js`. After changing that file, rebuild it and commit the result. CI fails if they do not match.
+
+```bash
+npm install
+npm run build
+```
 
 ## License
 
