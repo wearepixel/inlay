@@ -13,7 +13,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use WeArePixel\Inlay\Actions\PublishPage;
 use WeArePixel\Inlay\Actions\RestorePageRevision;
-use WeArePixel\Inlay\Actions\SetPageAsHomepage;
+use WeArePixel\Inlay\Actions\UpdatePageSettings;
 use WeArePixel\Inlay\InlayManager;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
 use WeArePixel\Inlay\Models\Page;
@@ -130,20 +130,15 @@ final class PageEditor extends Component
             'pageMetaDescription' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $wasHomepage = $this->page->is_homepage;
-
-        $this->page->update([
-            'title' => $this->pageTitle,
-            'path' => $this->pagePath,
-            'meta_title' => $this->pageMetaTitle !== '' ? $this->pageMetaTitle : null,
-            'meta_description' => $this->pageMetaDescription !== '' ? $this->pageMetaDescription : null,
-        ]);
-
-        if ($this->pageIsHomepage) {
-            app(SetPageAsHomepage::class)->execute($this->page);
-        } elseif ($wasHomepage) {
-            $this->page->update(['is_homepage' => false]);
-        }
+        app(UpdatePageSettings::class)->execute(
+            $this->page,
+            title: $this->pageTitle,
+            path: $this->pagePath,
+            metaTitle: $this->pageMetaTitle !== '' ? $this->pageMetaTitle : null,
+            metaDescription: $this->pageMetaDescription !== '' ? $this->pageMetaDescription : null,
+            isHomepage: $this->pageIsHomepage,
+            updatedBy: auth()->id(),
+        );
 
         $this->page->refresh();
         $this->dispatch('setting-saved');

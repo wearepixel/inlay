@@ -124,7 +124,7 @@ final class SiteSettingsEditor extends Component
         }
 
         $this->editingProps[$fieldName] = app(SiteSettingsRegistry::class)
-            ->store($group->handle, $fieldName, $this->editingProps[$fieldName] ?? null);
+            ->store($group->handle, $fieldName, $this->editingProps[$fieldName] ?? null, auth()->id());
 
         $this->dispatch('setting-saved');
     }

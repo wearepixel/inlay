@@ -11,3 +11,4 @@
 - Fixed: restoring a version left the old title and search details in the settings form, and saving the form wrote them back.
 - Fixed: deleting the only page on the last page of the list showed an empty list.
 - Fixed: markup added by a browser extension could swap the editor's sidebar panes.
+- Added events for a page being created, published, restored, deleted or having its settings changed, and for a changed site setting. Each says who did it.

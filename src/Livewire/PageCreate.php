@@ -92,6 +92,7 @@ final class PageCreate extends Component
             metaTitle: $this->metaTitle !== '' ? $this->metaTitle : null,
             metaDescription: $this->metaDescription !== '' ? $this->metaDescription : null,
             isHomepage: $this->isHomepage,
+            createdBy: auth()->id(),
         );
 
         $this->redirect(app(InlayManager::class)->adminUrl('pages.edit', $page));
