@@ -12,7 +12,7 @@ use WeArePixel\Inlay\Schema\Setting;
 /**
  * Sections render rich text unescaped, so HTML written by an agent is cleaned
  * to formatting markup before it is stored: no scripts, event handlers,
- * styles, iframes or non-http(s)/mailto links.
+ * styles, iframes or links other than http(s), mailto and tel.
  */
 final class RichTextSanitizer
 {
@@ -99,7 +99,9 @@ final class RichTextSanitizer
         }
 
         $config = (new HtmlSanitizerConfig)
-            ->allowLinkSchemes(['http', 'https', 'mailto'])
+            // Symfony cuts input at 20,000 characters by default, silently losing the end of a long page.
+            ->withMaxInputLength(-1)
+            ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
             ->allowRelativeLinks()
             ->forceAttribute('a', 'rel', 'noopener noreferrer');
 

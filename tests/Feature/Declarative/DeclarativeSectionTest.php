@@ -182,5 +182,5 @@ it('rejects a condition whose value cannot match the setting', function (array $
 
 it('reports a bad default where the agent wrote it', function () {
     expect(compileErrors(promoSection(['settings' => [3 => ['default' => ['url' => 'javascript:x']]]])))
-        ->toContain('settings.3.default.url: Only http(s), mailto and relative URLs are allowed.');
+        ->toContain('settings.3.default.url: Only http(s), mailto, tel and relative URLs are allowed.');
 });
