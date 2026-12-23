@@ -369,17 +369,21 @@ final class InlayManager
 
     /**
      * Aborts with a 403 unless the current user has
-     * config('inlay.admin.ability'). Does nothing when no ability is set.
+     * config('inlay.admin.ability'), so with none set nobody gets in. false
+     * leaves access to the route middleware alone.
      */
     public function authorizeAdmin(?Page $page = null): void
     {
         $ability = config('inlay.admin.ability');
 
-        if (! is_string($ability) || $ability === '') {
+        if ($ability === false) {
             return;
         }
 
-        abort_unless(Gate::allows($ability, $page === null ? [] : [$page]), 403);
+        abort_unless(
+            is_string($ability) && $ability !== '' && Gate::allows($ability, $page === null ? [] : [$page]),
+            403,
+        );
     }
 
     /**

@@ -87,9 +87,40 @@ it('forbids the preview route when the ability is denied', function () {
     $this->get(route('inlay.admin.pages.preview', $page))->assertForbidden();
 });
 
-it('leaves access to the route middleware when no ability is configured', function () {
-    config()->set('inlay.admin.ability', null);
+it('locks the admin until an ability is set and defined', function (?string $ability) {
+    config()->set('inlay.admin.ability', $ability);
+    $page = Page::create(['title' => 'Home', 'path' => 'home']);
+
+    foreach ([PageIndex::class, PageCreate::class, SiteSettingsEditor::class] as $component) {
+        Livewire::test($component)->assertForbidden();
+    }
+
+    Livewire::test(PageEditor::class, ['page' => $page])->assertForbidden();
+    $this->get(route('inlay.admin.pages.preview', $page))->assertForbidden();
+})->with([
+    'none set' => [null],
+    'blank' => [''],
+    'no gate defined' => ['nobody.defined-this'],
+]);
+
+it('ships locked', function () {
+    expect((require __DIR__.'/../../config/inlay.php')['admin']['ability'])->toBe('inlay.manage-pages');
+});
+
+it('leaves access to the route middleware when the ability is false', function () {
+    config()->set('inlay.admin.ability', false);
     $this->allowed = false;
 
     Livewire::test(PageIndex::class)->assertOk();
+});
+
+it('does not delete a page the ability refuses, even from a page list it allows', function () {
+    $home = Page::create(['title' => 'Home', 'path' => 'home']);
+    $about = Page::create(['title' => 'About', 'path' => 'about']);
+    Gate::define('inlay.manage-pages', fn (?User $user, ?Page $page = null) => $page === null || $page->is($home));
+
+    Livewire::test(PageIndex::class)->call('delete', $about->id)->assertForbidden();
+    Livewire::test(PageIndex::class)->call('delete', $home->id)->assertOk();
+
+    expect(Page::pluck('id')->all())->toBe([$about->id]);
 });

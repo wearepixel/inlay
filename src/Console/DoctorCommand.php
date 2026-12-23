@@ -199,6 +199,10 @@ final class DoctorCommand extends Command
             return Gate::forUser(null)->allows($ability) ? self::WARN : self::PASS;
         }
 
+        if ($ability !== false) {
+            return self::FAIL;
+        }
+
         $middleware = array_diff((array) config('inlay.admin.middleware', []), ['web']);
 
         return $middleware !== [] ? self::WARN : self::FAIL;

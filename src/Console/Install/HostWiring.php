@@ -41,18 +41,18 @@ final class HostWiring
 
         $config = $this->files->get($path);
 
-        if (str_contains($config, "'ability' => '".self::ABILITY."'")) {
-            return StepResult::alreadySetUp();
-        }
+        $updated = str_replace("'ability' => null,", "'ability' => '".self::ABILITY."',", $config);
 
-        if (! str_contains($config, "'ability' => null,")) {
+        if (! str_contains($updated, "'ability' => '".self::ABILITY."'")) {
             return StepResult::needsYou("config/inlay.php is customised - set 'admin.ability' to '".self::ABILITY."' yourself.");
         }
 
-        $updated = str_replace("'ability' => null,", "'ability' => '".self::ABILITY."',", $config);
-
         if ($requireLogin) {
             $updated = str_replace("'middleware' => ['web'],\n\n        /*\n        | 'ability'", "'middleware' => ['web', 'auth'],\n\n        /*\n        | 'ability'", $updated);
+        }
+
+        if ($updated === $config) {
+            return StepResult::alreadySetUp();
         }
 
         $this->files->put($path, $updated);

@@ -5,3 +5,5 @@
 - Renamed the package from `wearepixel/inlay` to `wearepixel/laravel-inlay`. The `WeArePixel\Inlay` namespace, the `inlay` config and the `inlay:*` commands are unchanged.
 - Now requires PHP 8.3+ and Laravel 12 or 13.
 - Added `inlay.user_key_type`, so apps whose users have UUID, ULID or string keys can record who published a page or authored a section.
+- The admin is now locked by default. `inlay.admin.ability` defaults to `inlay.manage-pages`, and nobody can open the admin until your app defines that ability. Set it to `false` to rely on the route middleware alone.
+- Deleting a page from the page list now checks the ability for that page.
