@@ -10,6 +10,7 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
+use WeArePixel\Inlay\Livewire\Concerns\StoresImageUploads;
 use WeArePixel\Inlay\Schema\FieldType;
 use WeArePixel\Inlay\Schema\Setting;
 use WeArePixel\Inlay\SiteSettings\SiteSettingsGroup;
@@ -18,6 +19,7 @@ use WeArePixel\Inlay\SiteSettings\SiteSettingsRegistry;
 final class SiteSettingsEditor extends Component
 {
     use InlayAdminComponent;
+    use StoresImageUploads;
     use WithFileUploads;
 
     #[Locked]
@@ -80,11 +82,7 @@ final class SiteSettingsEditor extends Component
             return;
         }
 
-        $this->validate([
-            "imageUploads.{$key}" => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
-        ]);
-
-        data_set($this->editingProps, $key, $value->store('inlay', config('inlay.disk', 'public')));
+        data_set($this->editingProps, $key, $this->storeImageUpload($value, $key));
         $this->persist(explode('.', $key)[0]);
     }
 

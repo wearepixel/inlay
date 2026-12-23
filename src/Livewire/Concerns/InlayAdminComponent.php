@@ -26,6 +26,12 @@ trait InlayAdminComponent
         return null;
     }
 
+    protected function authorizeReplacingHomepage(): void
+    {
+        Page::query()->homepage()->get()
+            ->each(fn (Page $homepage) => app(InlayManager::class)->authorizeAdmin($homepage));
+    }
+
     public function displayTime(?CarbonInterface $time): string
     {
         $timezone = config('inlay.admin.timezone') ?? config('app.timezone');
