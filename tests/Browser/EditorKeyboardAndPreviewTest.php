@@ -35,10 +35,14 @@ it('deletes the focused section with the Delete key, after confirmation', functi
     $section = $page->sections()->create(['handle' => 'hero', 'order' => 0, 'settings' => []]);
 
     $editor = visit("/inlay/pages/{$page->id}/edit");
-    $editor->script('window.confirm = () => true;');
 
     // See the reorder test above for why this isn't preceded by a click.
     $editor->keys("[data-section-id=\"{$section->id}\"]", 'Delete')
+        ->wait(1);
+
+    expect($page->sections()->count())->toBe(1);
+
+    $editor->click('[data-test="confirm-delete-section"] [data-test="confirm-accept"]')
         ->wait(1);
 
     expect($page->sections()->count())->toBe(0);

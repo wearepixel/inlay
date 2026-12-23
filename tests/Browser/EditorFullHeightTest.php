@@ -19,11 +19,12 @@ it('fills a very tall viewport, not just a normal one', function () {
     $mainHeight = (int) $editor->script('document.querySelector(".inlay-main").getBoundingClientRect().height');
     $editorHeight = (int) $editor->script('document.querySelector(".inlay-editor").getBoundingClientRect().height');
     $topbarHeight = (int) $editor->script('document.querySelector(".inlay-topbar").getBoundingClientRect().height');
+    $tabsHeight = (int) $editor->script('document.querySelector(".inlay-tabs--bar").getBoundingClientRect().height');
 
     // The editor should account for essentially all of .inlay-main's
     // height once the topbar is subtracted - a few pixels of slack for
     // sub-pixel layout rounding, not the ~1800px gap the bug left behind.
-    expect($editorHeight)->toBeGreaterThan($mainHeight - $topbarHeight - 5);
+    expect($editorHeight)->toBeGreaterThan($mainHeight - $topbarHeight - $tabsHeight - 5);
 
     $editor->assertNoJavaScriptErrors();
 });

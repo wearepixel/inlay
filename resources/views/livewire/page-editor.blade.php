@@ -1,6 +1,8 @@
+@use('Illuminate\Support\HtmlString')
+@use('WeArePixel\Inlay\Facades\Inlay')
 <div
     class="inlay-editor-page"
-    x-data="inlayEditorSidebar(@js($showingHistory ? 'history' : ($selectedSchema ? 'settings' : 'tree')), @js($selectedSectionId), @js([
+    x-data="inlayEditorSidebar(@js($selectedSchema ? 'settings' : 'tree'), @js($selectedSectionId), @js([
         'settings' => __('inlay::admin.editor.announce_section_settings'),
         'page_settings' => __('inlay::admin.editor.announce_page_settings'),
         'history' => __('inlay::admin.editor.announce_history'),
@@ -8,13 +10,25 @@
     ]))"
     x-on:section-selected.window="showNewSection($event.detail.id)"
     x-on:selection-cleared.window="toTree()"
-    x-on:history-toggled.window="onHistoryToggled($event.detail.showing)"
+    x-on:revision-restored.window="showTab('content')"
+    x-on:revision-restored-with-violations.window="showTab('content')"
     x-on:keydown.escape.window="onEscape()"
 >
     <div class="inlay-topbar">
         <div>
-            <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.index') }}" class="inlay-eyebrow" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><x-inlay::icon name="arrow-left" :size="11" /> {{ __('inlay::admin.editor.all_pages') }}</a>
-            <h1>{{ $page->title }}</h1>
+            <a href="{{ Inlay::adminUrl('pages.index') }}" class="inlay-back-link"><x-inlay::icon name="arrow-left" :size="14" /> {{ __('inlay::admin.editor.all_pages') }}</a>
+            <div class="inlay-topbar__title">
+                <h1>{{ $page->title }}</h1>
+                <span class="inlay-badge inlay-badge--{{ $page->status->value }}" data-test="page-status">{{ __('inlay::admin.status.'.$page->status->value) }}</span>
+                @if ($page->is_homepage)
+                    <span class="inlay-badge inlay-badge--homepage">{{ __('inlay::admin.pages.homepage_badge') }}</span>
+                @endif
+                @if ($liveUrl)
+                    <a href="{{ $liveUrl }}" target="_blank" rel="noopener" class="inlay-topbar__url" data-test="page-saved-url">{{ $savedUrl }} <x-inlay::icon name="external-link" :size="12" /><span class="inlay-sr-only">{{ __('inlay::admin.editor.opens_in_new_tab') }}</span></a>
+                @elseif ($savedUrl)
+                    <span class="inlay-topbar__url" data-test="page-saved-url">{{ $savedUrl }}</span>
+                @endif
+            </div>
         </div>
         <div
             class="inlay-topbar__actions"
@@ -31,25 +45,38 @@
             x-on:revision-restored-with-violations.window="announce(@js(__('inlay::admin.editor.announce_restored_with_violations')), 3500)"
             x-on:publish-blocked.window="announce(@js(__('inlay::admin.editor.announce_publish_blocked')), 3500)"
         >
-            <span class="inlay-badge inlay-badge--{{ $page->status->value }}">{{ __('inlay::admin.status.'.$page->status->value) }}</span>
-
-            <span wire:loading.delay wire:target="editingProps" class="inlay-status inlay-status--saving">{{ __('inlay::admin.common.saving') }}</span>
+            <span wire:loading.delay wire:target="editingProps, savePageSettings" class="inlay-status inlay-status--saving">{{ __('inlay::admin.common.saving') }}</span>
             <span x-show="message" x-cloak x-text="message" x-transition.opacity class="inlay-status inlay-status--success" role="status" aria-live="polite"></span>
 
             @if (config('inlay.admin.editor_actions'))
                 @include(config('inlay.admin.editor_actions'), ['page' => $page])
             @endif
 
-            <button type="button" x-on:click="showPageSettings()" data-test="open-page-settings" class="inlay-button inlay-button--ghost">{{ __('inlay::admin.editor.page_settings') }}</button>
-            <button type="button" wire:click="toggleHistory" data-test="toggle-history" class="inlay-button inlay-button--ghost" aria-expanded="{{ $showingHistory ? 'true' : 'false' }}">{{ __('inlay::admin.editor.history') }}</button>
-            <button type="button" x-on:click="$dispatch('open-shortcuts')" data-test="open-shortcuts" class="inlay-button inlay-button--ghost" title="{{ __('inlay::admin.editor.keyboard_shortcuts') }}" aria-label="{{ __('inlay::admin.editor.keyboard_shortcuts') }}">
-                <x-inlay::icon name="keyboard" :size="14" />
+            <button type="button" x-show="tab === 'content'" x-on:click="$dispatch('open-shortcuts')" data-test="open-shortcuts" class="inlay-icon-button" title="{{ __('inlay::admin.editor.keyboard_shortcuts') }}" aria-label="{{ __('inlay::admin.editor.keyboard_shortcuts') }}">
+                <x-inlay::icon name="keyboard" :size="18" />
             </button>
-            <button type="button" wire:click="publish" wire:loading.attr="disabled" wire:target="publish" data-test="publish" class="inlay-button inlay-button--primary">
+            <button type="submit" form="page-settings-form" x-show="tab === 'settings'" x-cloak wire:loading.attr="disabled" wire:target="savePageSettings" data-test="save-page-settings" class="inlay-button inlay-button--primary">{{ __('inlay::admin.page_settings.save') }}</button>
+            <button type="button" x-show="tab === 'content'" wire:click="publish" wire:loading.attr="disabled" wire:target="publish" data-test="publish" class="inlay-button inlay-button--primary">
                 <span wire:loading.remove wire:target="publish">{{ __('inlay::admin.editor.publish') }}</span>
                 <span wire:loading wire:target="publish">{{ __('inlay::admin.editor.publishing') }}</span>
             </button>
         </div>
+    </div>
+
+    <div class="inlay-tabs inlay-tabs--bar" role="tablist" aria-label="{{ __('inlay::admin.editor.tabs_label') }}">
+        @foreach (['content', 'settings', 'history'] as $tab)
+            <button
+                type="button"
+                role="tab"
+                id="editor-tab-{{ $tab }}"
+                aria-controls="editor-panel-{{ $tab }}"
+                class="inlay-tabs__tab"
+                :class="tab === @js($tab) ? 'is-active' : ''"
+                :aria-selected="(tab === @js($tab)).toString()"
+                x-on:click="showTab(@js($tab))"
+                data-test="editor-tab-{{ $tab }}"
+            >{{ __('inlay::admin.editor.tab_'.$tab) }}</button>
+        @endforeach
     </div>
 
     @if ($this->routeConflict)
@@ -67,13 +94,13 @@
         </div>
     @endif
 
-    <div class="inlay-editor" :class="resizing ? 'is-resizing' : ''" :style="'--inlay-sidebar-width: ' + (collapsed ? '0px' : width + 'px')">
+    <p class="inlay-sr-only" role="status" aria-live="polite" x-text="announcement()"></p>
+
+    <div id="editor-panel-content" role="tabpanel" aria-labelledby="editor-tab-content" x-show="tab === 'content'" class="inlay-editor" :class="resizing ? 'is-resizing' : ''" :style="'--inlay-sidebar-width: ' + (collapsed ? '0px' : width + 'px')">
         <div class="inlay-mobile-tabs" role="tablist" aria-label="{{ __('inlay::admin.editor.panel_label') }}">
             <button type="button" role="tab" data-test="mobile-panel-edit" class="inlay-mobile-tabs__tab" :class="mobilePanel === 'edit' ? 'is-active' : ''" :aria-selected="(mobilePanel === 'edit').toString()" x-on:click="mobilePanel = 'edit'">{{ __('inlay::admin.editor.panel_edit') }}</button>
             <button type="button" role="tab" data-test="mobile-panel-preview" class="inlay-mobile-tabs__tab" :class="mobilePanel === 'preview' ? 'is-active' : ''" :aria-selected="(mobilePanel === 'preview').toString()" x-on:click="mobilePanel = 'preview'">{{ __('inlay::admin.editor.panel_preview') }}</button>
         </div>
-
-        <p class="inlay-sr-only" role="status" aria-live="polite" x-text="announcement()"></p>
 
         <div class="inlay-editor__sidebar" :class="(mobilePanel === 'preview' ? 'inlay-mobile-hide ' : '') + (collapsed ? 'is-collapsed' : '')" :inert="collapsed">
 
@@ -134,8 +161,7 @@
                                 @if ($canDelete)
                                     <button
                                         type="button"
-                                        wire:click.stop="deleteSection({{ $section->id }})"
-                                        wire:confirm="{{ __('inlay::admin.sections.delete_confirm') }}"
+                                        x-on:click.stop="$dispatch('inlay-confirm', { name: 'delete-section', title: @js($sectionLabels[$section->id]['name']), action: () => $wire.deleteSection({{ $section->id }}) })"
                                         data-test="delete-{{ $section->id }}"
                                         class="inlay-tree__icon-button inlay-tree__icon-button--danger"
                                         title="{{ __('inlay::admin.sections.delete') }}"
@@ -208,101 +234,6 @@
                     <p class="inlay-inspector__empty">{{ __('inlay::admin.sections.select_prompt') }}</p>
                 @endif
             </div>
-
-            {{-- Page settings (title, public path, metadata, homepage, publishing info) --}}
-            <div wire:key="pane-page-settings" x-show="view === 'page-settings'" x-cloak x-transition.opacity.duration.120ms>
-                <div class="inlay-editor__heading">
-                    <button type="button" class="inlay-back-link" x-on:click="backToTree()" data-test="back-from-page-settings">
-                        <x-inlay::icon name="arrow-left" :size="12" /> {{ __('inlay::admin.sections.back') }}
-                    </button>
-                </div>
-
-                <p class="inlay-eyebrow">{{ __('inlay::admin.page_settings.general') }}</p>
-                <div class="inlay-field">
-                    <label class="inlay-field__label" for="page-settings-title">{{ __('inlay::admin.page_fields.title') }}</label>
-                    <input id="page-settings-title" type="text" wire:model="pageTitle" class="inlay-input" data-test="page-settings-title">
-                    @error('pageTitle') <p class="inlay-field__help" style="color: var(--inlay-danger);">{{ $message }}</p> @enderror
-                </div>
-                <div class="inlay-field">
-                    <label class="inlay-field__label">{{ __('inlay::admin.page_fields.page_type') }}</label>
-                    @if ($pageDefinition)
-                        <p data-test="page-settings-definition">{{ $pageDefinition->label }}</p>
-                        @if ($pageDefinition->description)
-                            <p class="inlay-field__help">{{ $pageDefinition->description }}</p>
-                        @endif
-                    @else
-                        <p class="inlay-field__help" style="color: var(--inlay-danger);" data-test="page-settings-definition-unresolved">{{ __('inlay::admin.page_settings.type_unresolved') }}</p>
-                    @endif
-                    <p class="inlay-field__help">{{ __('inlay::admin.page_settings.page_type_help') }}</p>
-                </div>
-                <div class="inlay-field">
-                    <label class="inlay-field__label" for="page-settings-path">{{ __('inlay::admin.page_fields.public_path') }}</label>
-                    <input id="page-settings-path" type="text" wire:model.live.debounce.300ms="pagePath" class="inlay-input" placeholder="{{ __('inlay::admin.page_fields.path_placeholder') }}" data-test="page-settings-path">
-                    <p class="inlay-field__help">
-                        {{ __('inlay::admin.page_settings.path_help') }}
-                        @if ($this->pageEffectiveUrl)
-                            {!! __('inlay::admin.page_settings.publishes_at', ['url' => '<code data-test="page-settings-effective-url">'.e($this->pageEffectiveUrl).'</code>']) !!}
-                        @endif
-                    </p>
-                    @error('pagePath') <p class="inlay-field__help" style="color: var(--inlay-danger);">{{ $message }}</p> @enderror
-                </div>
-                <div class="inlay-field">
-                    <label class="inlay-field__label" style="display: flex; align-items: center; gap: 8px;">
-                        <input type="checkbox" wire:model="pageIsHomepage" data-test="page-settings-is-homepage">
-                        {{ __('inlay::admin.page_fields.set_as_homepage') }}
-                    </label>
-                    <p class="inlay-field__help">{{ __('inlay::admin.page_settings.homepage_help') }}</p>
-                </div>
-
-                <p class="inlay-eyebrow">{{ __('inlay::admin.page_settings.search_metadata') }}</p>
-                <div class="inlay-field">
-                    <label class="inlay-field__label" for="page-settings-meta-title">{{ __('inlay::admin.page_fields.meta_title') }}</label>
-                    <input id="page-settings-meta-title" type="text" wire:model="pageMetaTitle" class="inlay-input" data-test="page-settings-meta-title">
-                    <p class="inlay-field__help">{{ __('inlay::admin.page_settings.meta_title_help') }}</p>
-                    @error('pageMetaTitle') <p class="inlay-field__help" style="color: var(--inlay-danger);">{{ $message }}</p> @enderror
-                </div>
-                <div class="inlay-field">
-                    <label class="inlay-field__label" for="page-settings-meta-description">{{ __('inlay::admin.page_fields.meta_description') }}</label>
-                    <textarea id="page-settings-meta-description" wire:model="pageMetaDescription" class="inlay-input" rows="3" data-test="page-settings-meta-description"></textarea>
-                    @error('pageMetaDescription') <p class="inlay-field__help" style="color: var(--inlay-danger);">{{ $message }}</p> @enderror
-                </div>
-
-                <p class="inlay-eyebrow">{{ __('inlay::admin.page_settings.publishing') }}</p>
-                <p class="inlay-field__help">{{ __('inlay::admin.page_settings.status') }} <span class="inlay-badge inlay-badge--{{ $page->status->value }}">{{ __('inlay::admin.status.'.$page->status->value) }}</span></p>
-                @if ($latestRevision)
-                    <p class="inlay-field__help" data-test="page-settings-last-published">{{ $latestRevision->label
-                        ? __('inlay::admin.page_settings.last_published_labelled', ['time' => $latestRevision->created_at->diffForHumans(), 'label' => $latestRevision->label])
-                        : __('inlay::admin.page_settings.last_published', ['time' => $latestRevision->created_at->diffForHumans()]) }}</p>
-                @else
-                    <p class="inlay-field__help" data-test="page-settings-last-published">{{ __('inlay::admin.page_settings.never_published') }}</p>
-                @endif
-
-                <p class="inlay-field__help" data-test="page-settings-live-notice">{{ __('inlay::admin.page_settings.live_notice') }}</p>
-
-                <button type="button" wire:click="savePageSettings" class="inlay-button inlay-button--primary" data-test="save-page-settings">{{ __('inlay::admin.page_settings.save') }}</button>
-            </div>
-
-            {{-- Version history --}}
-            @if ($showingHistory)
-                <div wire:key="pane-history" x-show="view === 'history'" x-cloak x-transition.opacity.duration.120ms>
-                    <div class="inlay-editor__heading">
-                        <button type="button" class="inlay-back-link" wire:click="toggleHistory" data-test="close-history">
-                            <x-inlay::icon name="arrow-left" :size="12" /> {{ __('inlay::admin.sections.back') }}
-                        </button>
-                    </div>
-                    <p class="inlay-eyebrow">{{ __('inlay::admin.history.heading') }}</p>
-                    <ul class="inlay-history">
-                        @forelse ($revisions as $revision)
-                            <li class="inlay-history__item">
-                                <span>{{ $revision->label ?? $revision->created_at->diffForHumans() }}</span>
-                                <button type="button" wire:click="restore({{ $revision->id }})" data-test="restore-{{ $revision->id }}" class="inlay-button inlay-button--small">{{ __('inlay::admin.history.restore') }}</button>
-                            </li>
-                        @empty
-                            <li class="inlay-empty-state">{{ __('inlay::admin.history.empty') }}</li>
-                        @endforelse
-                    </ul>
-                </div>
-            @endif
         </div>
 
         <div
@@ -361,6 +292,73 @@
             </div>
         </div>
     </div>
+
+    <div id="editor-panel-settings" role="tabpanel" aria-labelledby="editor-tab-settings" x-show="tab === 'settings'" x-cloak class="inlay-editor-pane">
+        <form id="page-settings-form" class="inlay-page" wire:submit="savePageSettings" novalidate>
+            <section class="inlay-panel inlay-panel--narrow">
+                @include('inlay::livewire.partials.page-fields', [
+                    'id' => 'page-settings',
+                    'models' => ['title' => 'pageTitle', 'path' => 'pagePath', 'homepage' => 'pageIsHomepage', 'meta-title' => 'pageMetaTitle', 'meta-description' => 'pageMetaDescription'],
+                    'pageType' => $showsPageType ? 'inlay::livewire.partials.page-type' : null,
+                    'address' => match (true) {
+                        $this->pageEffectiveUrl === null && $savedUrl !== null => __('inlay::admin.page_settings.address_removed'),
+                        $this->pageEffectiveUrl === null => '',
+                        default => new HtmlString(__($this->pageEffectiveUrl === $savedUrl ? 'inlay::admin.page_settings.address' : 'inlay::admin.page_settings.address_changed', ['url' => '<code data-test="page-settings-effective-url">'.e($this->pageEffectiveUrl).'</code>'])),
+                    },
+                ])
+                <p class="inlay-field__help" data-test="page-settings-live-notice">{{ __('inlay::admin.page_settings.live_notice') }}</p>
+            </section>
+        </form>
+    </div>
+
+    <div id="editor-panel-history" role="tabpanel" aria-labelledby="editor-tab-history" x-show="tab === 'history'" x-cloak class="inlay-editor-pane">
+        <div class="inlay-page">
+            <section class="inlay-panel inlay-panel--narrow">
+                @if ($versions->isEmpty())
+                    <p class="inlay-empty-state" data-test="history-empty">{{ __('inlay::admin.history.empty') }}</p>
+                @else
+                    <ol class="inlay-history">
+                        @foreach ($versions as $version)
+                            <li class="inlay-history__item" wire:key="version-{{ $version['id'] }}">
+                                <div>
+                                    <strong>{{ __('inlay::admin.history.version', ['number' => $version['number']]) }}</strong>
+                                    @if ($loop->first)
+                                        <span class="inlay-badge inlay-badge--published">{{ __('inlay::admin.history.latest') }}</span>
+                                    @endif
+                                    <p class="inlay-field__help"><time datetime="{{ $version['published_at']->toIso8601String() }}">{{ $this->displayTime($version['published_at']) }}</time></p>
+                                    @if ($version['label'])
+                                        <p class="inlay-field__help">{{ $version['label'] }}</p>
+                                    @endif
+                                </div>
+                                <button
+                                    type="button"
+                                    x-on:click="$dispatch('inlay-confirm', { name: 'restore-version', title: @js(__('inlay::admin.history.version', ['number' => $version['number']])), action: () => $wire.restore({{ $version['id'] }}) })"
+                                    class="inlay-button inlay-button--small"
+                                    aria-label="{{ __('inlay::admin.history.restore_label', ['number' => $version['number']]) }}"
+                                    data-test="restore-{{ $version['id'] }}"
+                                >{{ __('inlay::admin.history.restore') }}</button>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+            </section>
+        </div>
+    </div>
+
+    <x-inlay::confirm name="delete-section" :title="__('inlay::admin.sections.delete_title')" :confirm="__('inlay::admin.common.remove')" danger>
+        <p><strong x-text="item.title"></strong></p>
+        <p>{{ __('inlay::admin.sections.delete_body') }}</p>
+    </x-inlay::confirm>
+
+    <x-inlay::confirm name="remove-block" :title="__('inlay::admin.blocks.remove_title')" :confirm="__('inlay::admin.common.remove')" danger>
+        <p><strong x-text="item.title"></strong></p>
+        <p>{{ __('inlay::admin.sections.delete_body') }}</p>
+    </x-inlay::confirm>
+
+    <x-inlay::confirm name="restore-version" :title="__('inlay::admin.history.restore_title')" :confirm="__('inlay::admin.history.restore')">
+        <p><strong x-text="item.title"></strong></p>
+        <p>{{ __('inlay::admin.history.restore_body') }}</p>
+    </x-inlay::confirm>
 
     @if ($showingPicker)
         <div

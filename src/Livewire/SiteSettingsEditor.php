@@ -10,6 +10,8 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
+use WeArePixel\Inlay\Schema\FieldType;
+use WeArePixel\Inlay\Schema\Setting;
 use WeArePixel\Inlay\SiteSettings\SiteSettingsGroup;
 use WeArePixel\Inlay\SiteSettings\SiteSettingsRegistry;
 
@@ -104,7 +106,8 @@ final class SiteSettingsEditor extends Component
         return $this->adminView('inlay::livewire.site-settings', __('inlay::admin.titles.settings'), [
             'groups' => $registry->all(),
             'current' => $current,
-            'fields' => $current?->schema->fields() ?? [],
+            'fieldGroups' => collect($current?->schema->fields() ?? [])->groupBy(fn (Setting $field): string => $field->group ?? ''),
+            'halfWidthTypes' => [FieldType::Text, FieldType::Number, FieldType::Select],
         ]);
     }
 

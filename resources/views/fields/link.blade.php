@@ -1,7 +1,7 @@
 @include('inlay::fields.partials.label', ['field' => $field])
 <div class="inlay-field">
-    <input type="text" placeholder="{{ __('inlay::admin.fields.link_label_placeholder') }}" wire:model.live.debounce.400ms="{{ $modelPath }}.label" class="inlay-input" style="margin-bottom: 6px;" data-test="setting-{{ $field->name }}-label">
-    <input type="url" placeholder="{{ __('inlay::admin.fields.link_url_placeholder') }}" wire:model.live.debounce.400ms="{{ $modelPath }}.url" class="inlay-input" style="margin-bottom: 6px;" data-test="setting-{{ $field->name }}-url">
+    <input type="text" placeholder="{{ __('inlay::admin.fields.link_label_placeholder') }}" aria-label="{{ $field->displayLabel() }}: {{ __('inlay::admin.fields.link_label_placeholder') }}" wire:model.live.debounce.400ms="{{ $modelPath }}.label" class="inlay-input" style="margin-bottom: 6px;" data-test="setting-{{ $field->name }}-label">
+    <input type="text" inputmode="url" placeholder="{{ __('inlay::admin.fields.link_url_placeholder') }}" aria-label="{{ $field->displayLabel() }}: {{ __('inlay::admin.fields.link_url_label') }}" wire:model.live.debounce.400ms="{{ $modelPath }}.url" class="inlay-input" style="margin-bottom: 6px;" data-test="setting-{{ $field->name }}-url">
     <label class="inlay-checkbox-row">
         <input type="checkbox" wire:model.live="{{ $modelPath }}.openInNewTab">
         {{ __('inlay::admin.fields.open_in_new_tab') }}

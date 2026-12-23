@@ -5,9 +5,39 @@
  */
 document.addEventListener("alpine:init", () => {
   /**
+   * One <x-inlay::confirm> dialog serves every row on a screen. A button
+   * dispatches "inlay-confirm" with the dialog's name, whatever its text
+   * needs, and the action to run once confirmed.
+   */
+  Alpine.data("inlayConfirm", (name) => ({
+    item: {},
+    busy: false,
+
+    ask(detail) {
+      if (detail.name !== name) {
+        return;
+      }
+
+      this.item = detail;
+      this.$root.showModal();
+    },
+
+    async run() {
+      this.busy = true;
+
+      try {
+        await this.item.action();
+        this.$root.close();
+      } finally {
+        this.busy = false;
+      }
+    },
+  }));
+
+  /**
    * The contextual sidebar's whole client-side state: which pane is
-   * showing (the section tree, a selected section's settings, or
-   * version history), plus the section tree's drag-to-reorder and
+   * showing (the section tree or a selected section's settings), which
+   * tab is open, plus the section tree's drag-to-reorder and
    * keyboard navigation. All one Alpine component (rather than tree state
    * and pane-switching state living in separate x-data scopes) so
    * pane-switching methods can reach the tree's own $refs and focus
@@ -18,13 +48,13 @@ document.addEventListener("alpine:init", () => {
    * itself, doesn't touch selectedSectionId, so it never round-trips.
    * Server-driven changes to *which* section is selected (adding,
    * duplicating, an external session's delete, restoring a revision) still
-   * have to come from the server - see the section-selected,
-   * selection-cleared, and history-toggled events this listens for,
-   * dispatched by PageEditor.
+   * have to come from the server - see the section-selected and
+   * selection-cleared events this listens for, dispatched by PageEditor.
    */
   Alpine.data(
     "inlayEditorSidebar",
     (initialView = "tree", initialSelectedId = null, announcements = {}) => ({
+      tab: "content",
       view: initialView,
       announcements,
       mobilePanel: "edit",
@@ -236,16 +266,8 @@ document.addEventListener("alpine:init", () => {
         this.$nextTick(() => this.focusRow(this.lastSelectedId));
       },
 
-      /**
-       * Page-level settings (title, public path, metadata, homepage,
-       * publishing info) are a distinct context from a section's own
-       * settings - reachable from the header regardless of which section, if
-       * any, is currently selected - so this never touches
-       * lastSelectedId, and backToTree() returns to the tree exactly as it
-       * would from a section's settings.
-       */
-      showPageSettings() {
-        this.view = "page-settings";
+      showTab(tab) {
+        this.tab = tab;
       },
 
       /**
@@ -260,14 +282,6 @@ document.addEventListener("alpine:init", () => {
         this.view = "tree";
       },
 
-      onHistoryToggled(showing) {
-        this.view = showing
-          ? "history"
-          : this.lastSelectedId
-            ? "settings"
-            : "tree";
-      },
-
       /**
        * The picker has its own window-level Escape handler that closes it
        * (see inlaySectionPicker) - this defers to that first, so Escape
@@ -275,28 +289,26 @@ document.addEventListener("alpine:init", () => {
        * settings, exactly as it would if they were unrelated.
        */
       onEscape() {
-        if (this.$wire.showingPicker) {
+        if (this.$wire.showingPicker || document.querySelector("dialog[open]")) {
           return;
         }
 
-        if (this.view === "settings" || this.view === "page-settings") {
+        if (this.tab === "content" && this.view === "settings") {
           this.backToTree();
-        } else if (this.view === "history") {
-          this.$wire.toggleHistory();
         }
       },
 
       announcement() {
-        if (this.view === "settings") {
-          return this.announcements.settings;
-        }
-
-        if (this.view === "page-settings") {
+        if (this.tab === "settings") {
           return this.announcements.page_settings;
         }
 
-        if (this.view === "history") {
+        if (this.tab === "history") {
           return this.announcements.history;
+        }
+
+        if (this.view === "settings") {
+          return this.announcements.settings;
         }
 
         return this.announcements.tree;

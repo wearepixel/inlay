@@ -13,3 +13,7 @@
 - Fixed: markup added by a browser extension could swap the editor's sidebar panes.
 - Added events for a page being created, published, restored, deleted or having its settings changed, and for a changed site setting. Each says who did it.
 - Fixed: two versions published in the same second could show the older one.
+- Reworked the admin. The page editor now has Content, Settings and History tabs; deleting and restoring ask first in a dialog that says what will happen; the page list, forms and editor work on a phone. If you published Inlay's views with `vendor:publish`, delete your copies or publish them again.
+- Added `inlay.admin.timezone` for the dates editors see.
+- A field without a `label()` now gets one from its name.
+- Fixed: the page list's Previous and Next links lost the search and could lead to an error page.

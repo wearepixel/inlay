@@ -1,9 +1,9 @@
-@include('inlay::fields.partials.label', ['field' => $field])
 @php
     $imageFieldId = 'image-field-' . \Illuminate\Support\Str::slug($modelPath);
     $imagePath = \Illuminate\Support\Str::after($modelPath, 'editingProps.');
     $imageValue = data_get($editingProps, $imagePath);
 @endphp
+@include('inlay::fields.partials.label', ['field' => $field, 'labelFor' => $imageFieldId])
 <div class="inlay-field">
     @if (is_string($imageValue) && $imageValue !== '')
         <div class="inlay-image-field__preview">

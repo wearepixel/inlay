@@ -1,4 +1,4 @@
-@include('inlay::fields.partials.label', ['field' => $field])
+@include('inlay::fields.partials.label', ['field' => $field, 'labelFor' => $modelPath])
 @php
     $selectCurrentValue = data_get(['editingProps' => $editingProps], $modelPath);
     $selectDescription = null;
@@ -12,7 +12,7 @@
     }
 @endphp
 <div class="inlay-field">
-    <select wire:model.live="{{ $modelPath }}" class="inlay-select" data-test="setting-{{ $field->name }}">
+    <select id="{{ $modelPath }}" wire:model.live="{{ $modelPath }}" class="inlay-select" data-test="setting-{{ $field->name }}">
         @foreach ($field->options as $value => $optionLabel)
             <option value="{{ $value }}">{{ $optionLabel }}</option>
         @endforeach

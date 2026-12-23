@@ -1,6 +1,10 @@
-{{-- Expects $field (Setting) --}}
+{{-- Expects $field (Setting), and $labelFor (the id of the one control it names) where there is one --}}
 <div class="inlay-field__label-row">
-    <label class="inlay-field__label">{{ $field->label }}</label>
+    @isset ($labelFor)
+        <label class="inlay-field__label" for="{{ $labelFor }}">{{ $field->displayLabel() }}</label>
+    @else
+        <span class="inlay-field__label">{{ $field->displayLabel() }}</span>
+    @endisset
     @if ($field->required)
         <span class="inlay-required-indicator" aria-hidden="true">*</span>
     @endif

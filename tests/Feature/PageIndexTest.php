@@ -19,13 +19,13 @@ it('lists pages, most recently updated first', function () {
 });
 
 it('filters pages by title search', function () {
-    Page::create(['title' => 'Home', 'path' => 'home']);
+    Page::create(['title' => 'Welcome', 'path' => 'welcome']);
     Page::create(['title' => 'Contact', 'path' => 'contact']);
 
     Livewire::test(PageIndex::class)
         ->set('search', 'Contact')
         ->assertSee('Contact')
-        ->assertDontSee('Home');
+        ->assertDontSee('Welcome');
 });
 
 it('deletes a page', function () {
@@ -115,4 +115,19 @@ it('moves to the last page when a delete empties the current one', function () {
 
     expect($component->viewData('pages')->currentPage())->toBe(1)
         ->and($component->viewData('pages'))->toHaveCount(20);
+});
+
+it('keeps the search and filter when moving between pages of results', function () {
+    foreach (range(1, 25) as $number) {
+        Page::create(['title' => "Venue {$number}", 'path' => "venue-{$number}"]);
+        Page::create(['title' => "Article {$number}", 'path' => "article-{$number}"]);
+    }
+
+    Livewire::test(PageIndex::class)
+        ->set('search', 'Venue')
+        ->call('filterByStatus', 'draft')
+        ->call('nextPage')
+        ->assertSee('Page 2 of 2')
+        ->assertSee('Showing 21 to 25 of 25')
+        ->assertDontSee('Article');
 });

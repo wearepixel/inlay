@@ -100,12 +100,6 @@ it('duplicates, shows drag connectivity, and deletes a section', function () {
 
     $editor = visit("/inlay/pages/{$page->id}/edit");
 
-    // wire:confirm (used by delete, below) shows a native confirm() dialog
-    // that this plugin's API cannot intercept directly - overriding
-    // window.confirm is the standard technique for headless-testing
-    // confirm-gated UI.
-    $editor->script('window.confirm = () => true;');
-
     // The duplicate/delete icons are only revealed on :hover, so a real
     // interaction hovers the row first.
     $editor->hover("@tree-item-{$section->id}")
@@ -131,6 +125,14 @@ it('duplicates, shows drag connectivity, and deletes a section', function () {
 
     $editor->hover("@tree-item-{$duplicate->id}")
         ->click("@delete-{$duplicate->id}")
+        ->click('[data-test="confirm-delete-section"] [data-test="confirm-cancel"]')
+        ->wait(1);
+
+    expect($page->sections()->count())->toBe(2);
+
+    $editor->hover("@tree-item-{$duplicate->id}")
+        ->click("@delete-{$duplicate->id}")
+        ->click('[data-test="confirm-delete-section"] [data-test="confirm-accept"]')
         ->wait(1);
 
     expect($page->sections()->count())->toBe(1);
@@ -183,9 +185,10 @@ it('publishes, diverges draft from published output, republishes, and restores a
     // row ids - $section's original id no longer exists) and immediately
     // publishes a new revision from it, per
     // tests/Feature/PageEditorHistoryTest.php.
-    $editor->click('@toggle-history')
+    $editor->click('@editor-tab-history')
         ->assertVisible("@restore-{$firstRevision->id}")
         ->click("@restore-{$firstRevision->id}")
+        ->click('[data-test="confirm-restore-version"] [data-test="confirm-accept"]')
         ->wait(1);
 
     // A published snapshot stores fully-resolved settings for every field,

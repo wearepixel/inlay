@@ -1,39 +1,11 @@
+{{-- Livewire actions, not links: after an update the paginator builds its links from Livewire's own endpoint, which cannot be opened, and they would drop the search and filter. --}}
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="inlay-pagination">
-        <ul class="inlay-pagination__list">
-            <li>
-                @if ($paginator->onFirstPage())
-                    <span class="inlay-pagination__link inlay-pagination__link--disabled" aria-disabled="true" aria-label="{{ __('pagination.previous') }}">&laquo; {{ __('inlay::admin.pagination.previous') }}</span>
-                @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inlay-pagination__link" aria-label="{{ __('pagination.previous') }}">&laquo; {{ __('inlay::admin.pagination.previous') }}</a>
-                @endif
-            </li>
-
-            @foreach ($elements as $element)
-                @if (is_string($element))
-                    <li><span class="inlay-pagination__dots" aria-hidden="true">{{ $element }}</span></li>
-                @endif
-
-                @if (is_array($element))
-                    @foreach ($element as $page => $url)
-                        <li>
-                            @if ($page == $paginator->currentPage())
-                                <span class="inlay-pagination__link inlay-pagination__link--current" aria-current="page">{{ $page }}</span>
-                            @else
-                                <a href="{{ $url }}" class="inlay-pagination__link" aria-label="{{ __('Go to page :page', ['page' => $page]) }}">{{ $page }}</a>
-                            @endif
-                        </li>
-                    @endforeach
-                @endif
-            @endforeach
-
-            <li>
-                @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inlay-pagination__link" aria-label="{{ __('pagination.next') }}">{{ __('inlay::admin.pagination.next') }} &raquo;</a>
-                @else
-                    <span class="inlay-pagination__link inlay-pagination__link--disabled" aria-disabled="true" aria-label="{{ __('pagination.next') }}">{{ __('inlay::admin.pagination.next') }} &raquo;</span>
-                @endif
-            </li>
-        </ul>
+    <nav class="inlay-pagination" aria-label="{{ __('inlay::admin.pagination.label') }}">
+        <p class="inlay-pagination__count" aria-live="polite">{{ __('inlay::admin.pagination.showing', ['first' => $paginator->firstItem(), 'last' => $paginator->lastItem(), 'total' => $paginator->total()]) }}</p>
+        <div class="inlay-pagination__actions">
+            <button type="button" class="inlay-button" wire:click="previousPage(@js($paginator->getPageName()))" wire:loading.attr="disabled" @disabled($paginator->onFirstPage()) data-test="pagination-previous">{{ __('inlay::admin.pagination.previous') }}</button>
+            <span aria-current="page">{{ __('inlay::admin.pagination.page', ['page' => $paginator->currentPage(), 'last' => $paginator->lastPage()]) }}</span>
+            <button type="button" class="inlay-button" wire:click="nextPage(@js($paginator->getPageName()))" wire:loading.attr="disabled" @disabled(! $paginator->hasMorePages()) data-test="pagination-next">{{ __('inlay::admin.pagination.next') }}</button>
+        </div>
     </nav>
 @endif

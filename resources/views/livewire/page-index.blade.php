@@ -1,27 +1,38 @@
 <div>
     <div class="inlay-topbar">
         <div>
-            <span class="inlay-eyebrow">{{ __('inlay::admin.common.content_eyebrow') }}</span>
             <h1>{{ __('inlay::admin.pages.heading') }}</h1>
         </div>
         <div class="inlay-topbar__actions">
-            <input
-                type="search"
-                wire:model.live.debounce.300ms="search"
-                placeholder="{{ __('inlay::admin.pages.search_placeholder') }}"
-                class="inlay-input"
-                style="width: 220px;"
-                data-test="page-search"
-            >
-            <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.create') }}" class="inlay-button inlay-button--primary">{{ __('inlay::admin.pages.new_page') }}</a>
+            <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.create') }}" class="inlay-button inlay-button--primary" data-test="new-page"><x-inlay::icon name="plus" :size="14" /> {{ __('inlay::admin.pages.new_page') }}</a>
         </div>
     </div>
 
     <div class="inlay-page">
-        <div class="inlay-filter-tabs" role="tablist" aria-label="{{ __('inlay::admin.pages.filter_label') }}">
-            <button type="button" role="tab" wire:click="filterByStatus('all')" @class(['inlay-filter-tabs__tab' => true, 'is-active' => $statusFilter === 'all']) aria-selected="{{ $statusFilter === 'all' ? 'true' : 'false' }}">{{ __('inlay::admin.pages.filter_all') }}</button>
-            <button type="button" role="tab" wire:click="filterByStatus('draft')" @class(['inlay-filter-tabs__tab' => true, 'is-active' => $statusFilter === 'draft']) aria-selected="{{ $statusFilter === 'draft' ? 'true' : 'false' }}">{{ __('inlay::admin.pages.filter_draft') }}</button>
-            <button type="button" role="tab" wire:click="filterByStatus('published')" @class(['inlay-filter-tabs__tab' => true, 'is-active' => $statusFilter === 'published']) aria-selected="{{ $statusFilter === 'published' ? 'true' : 'false' }}">{{ __('inlay::admin.pages.filter_published') }}</button>
+        <div class="inlay-search">
+            <x-inlay::icon name="search" :size="16" />
+            <input
+                type="search"
+                wire:model.live.debounce.300ms="search"
+                maxlength="255"
+                placeholder="{{ __('inlay::admin.pages.search_placeholder') }}"
+                aria-label="{{ __('inlay::admin.pages.search_label') }}"
+                class="inlay-input"
+                data-test="page-search"
+            >
+        </div>
+
+        <div class="inlay-tabs" role="tablist" aria-label="{{ __('inlay::admin.pages.filter_label') }}">
+            @foreach (['all', 'draft', 'published'] as $status)
+                <button
+                    type="button"
+                    role="tab"
+                    wire:click="filterByStatus(@js($status))"
+                    @class(['inlay-tabs__tab', 'is-active' => $statusFilter === $status])
+                    aria-selected="{{ $statusFilter === $status ? 'true' : 'false' }}"
+                    data-test="filter-{{ $status }}"
+                >{{ __('inlay::admin.pages.filter_'.$status) }}</button>
+            @endforeach
         </div>
 
         @if ($pages->isEmpty())
@@ -33,13 +44,15 @@
                 @endif
             </p>
         @else
+            <div class="inlay-table-wrap" wire:loading.class="is-loading" wire:target="search, filterByStatus, delete, nextPage, previousPage">
             <table class="inlay-table">
+                <caption class="inlay-sr-only">{{ __('inlay::admin.pages.heading') }}</caption>
                 <thead>
                     <tr>
-                        <th>{{ __('inlay::admin.pages.column_title') }}</th>
-                        <th>{{ __('inlay::admin.pages.column_status') }}</th>
-                        <th>{{ __('inlay::admin.pages.column_updated') }}</th>
-                        <th></th>
+                        <th scope="col">{{ __('inlay::admin.pages.column_title') }}</th>
+                        <th scope="col">{{ __('inlay::admin.pages.column_status') }}</th>
+                        <th scope="col">{{ __('inlay::admin.pages.column_updated') }}</th>
+                        <th scope="col"><span class="inlay-sr-only">{{ __('inlay::admin.pages.column_actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -66,26 +79,33 @@
                                     @endif
                                 </div>
                             </td>
-                            <td title="{{ $page->updated_at?->toDayDateTimeString() }}">{{ $page->updated_at?->diffForHumans() }}</td>
+                            <td class="inlay-table__updated"><time datetime="{{ $page->updated_at?->toIso8601String() }}" title="{{ $this->displayTime($page->updated_at) }}">{{ $page->updated_at?->diffForHumans() }}</time></td>
                             <td>
                                 <div class="inlay-table__actions">
-                                    <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.edit', $page) }}" class="inlay-button inlay-button--small">{{ __('inlay::admin.pages.edit') }}</a>
+                                    <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.edit', $page) }}" class="inlay-button inlay-button--small"><x-inlay::icon name="pencil" :size="14" /> {{ __('inlay::admin.pages.edit') }} <span class="inlay-sr-only">{{ $page->title }}</span></a>
                                     <button
                                         type="button"
-                                        wire:click="delete({{ $page->id }})"
-                                        wire:confirm="{{ __('inlay::admin.pages.delete_confirm') }}"
-                                        class="inlay-button inlay-button--small inlay-button--danger"
-                                    >{{ __('inlay::admin.pages.delete') }}</button>
+                                        x-data
+                                        x-on:click="$dispatch('inlay-confirm', { name: 'delete-page', title: @js($page->title), isHomepage: @js($page->is_homepage), action: () => $wire.delete({{ $page->id }}) })"
+                                        class="inlay-icon-button inlay-icon-button--danger"
+                                        aria-label="{{ __('inlay::admin.pages.delete_label', ['page' => $page->title]) }}"
+                                        data-test="delete-page-{{ $page->id }}"
+                                    ><x-inlay::icon name="trash" :size="16" /></button>
                                 </div>
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
-
-            <div style="margin-top: 20px;">
-                {{ $pages->links('inlay::pagination') }}
             </div>
+
+            {{ $pages->links('inlay::pagination') }}
         @endif
     </div>
+
+    <x-inlay::confirm name="delete-page" :title="__('inlay::admin.pages.delete_title')" :confirm="__('inlay::admin.pages.delete_accept')" danger>
+        <p><strong x-text="item.title"></strong></p>
+        <p>{{ __('inlay::admin.pages.delete_body') }}</p>
+        <p x-show="item.isHomepage">{{ __('inlay::admin.pages.delete_homepage') }}</p>
+    </x-inlay::confirm>
 </div>

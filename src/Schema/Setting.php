@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WeArePixel\Inlay\Schema;
 
+use Illuminate\Support\Str;
+
 final class Setting
 {
     /**
@@ -118,5 +120,10 @@ final class Setting
         $comparison = "{$scope}['{$field}'] === ".json_encode($value);
 
         return $this->negateVisibility ? "!({$comparison})" : $comparison;
+    }
+
+    public function displayLabel(): string
+    {
+        return $this->label ?? Str::headline($this->name);
     }
 }

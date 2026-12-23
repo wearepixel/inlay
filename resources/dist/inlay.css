@@ -84,6 +84,14 @@
   vertical-align: -2px;
 }
 
+body.inlay {
+  margin: 0;
+}
+
+.inlay :is(button, .inlay-button) {
+  font-family: inherit;
+}
+
 /* Shell */
 
 /*
@@ -97,6 +105,12 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+/* The editor scrolls inside its own panes, so the page itself must not grow. */
+.inlay-shell:has(.inlay-editor-page) {
+  height: 100vh;
+  height: 100dvh;
 }
 
 .inlay-topnav {
@@ -176,14 +190,6 @@
   min-height: 0;
 }
 
-.inlay-site-settings {
-  max-width: 560px;
-}
-
-.inlay-site-settings .inlay-tabs {
-  margin-bottom: 20px;
-}
-
 /* Passes .inlay-main's flex height through page-editor's Livewire root element. */
 .inlay-editor-page {
   display: flex;
@@ -198,7 +204,7 @@
   flex-wrap: wrap;
   gap: 12px;
   justify-content: space-between;
-  padding: 20px 32px;
+  padding: 12px 32px;
   border-bottom: 1px solid var(--inlay-border);
   background: var(--inlay-surface);
 }
@@ -317,55 +323,11 @@
   gap: 6px;
 }
 
-/*
- * Edit/Delete stay in the DOM and keep their normal tab order (never
- * display:none, which would skip a keyboard user past them entirely) -
- * only their opacity is gated on :hover/:focus-within, so tabbing into a
- * row reveals them exactly when a mouse hover would.
- */
 .inlay-table__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  opacity: 0;
-  transition: opacity 100ms ease;
-}
-
-.inlay-table tr:hover .inlay-table__actions,
-.inlay-table tr:focus-within .inlay-table__actions {
-  opacity: 1;
-}
-
-.inlay-filter-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-}
-
-.inlay-filter-tabs__tab {
-  border: none;
-  background: transparent;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--inlay-text-muted);
-  cursor: pointer;
-}
-
-.inlay-filter-tabs__tab:hover {
-  color: var(--inlay-text);
-}
-
-.inlay-filter-tabs__tab.is-active {
-  background: var(--inlay-bg);
-  color: var(--inlay-text);
-  font-weight: 600;
-}
-
-.inlay-filter-tabs__tab:focus-visible {
-  outline: 2px solid var(--inlay-focus);
-  outline-offset: 1px;
 }
 
 /* Badges */
@@ -403,28 +365,33 @@
 
 .inlay-field__label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   margin-bottom: 5px;
 }
 
 .inlay-field__help {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--inlay-text-muted);
-  margin-top: 4px;
+  margin: 4px 0 0;
 }
 
 .inlay-input,
 .inlay-textarea,
 .inlay-select {
   width: 100%;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 8px 12px;
   border: 1px solid var(--inlay-border-strong);
   border-radius: var(--inlay-radius);
   background: var(--inlay-surface);
   color: var(--inlay-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.inlay :is(.inlay-input, .inlay-textarea, .inlay-select)[aria-invalid="true"] {
+  border-color: var(--inlay-danger);
 }
 
 .inlay-input:focus,
@@ -444,8 +411,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  color: var(--inlay-text-muted);
+  font-size: 14px;
+  color: var(--inlay-text);
 }
 
 /* Image field: an empty upload used to be a bare, unstyled <input
@@ -537,6 +504,8 @@
 }
 
 .inlay-editor__sidebar {
+  /* The hidden file inputs are absolutely positioned; without this they stretch the page. */
+  position: relative;
   border-right: 1px solid var(--inlay-border);
   overflow-y: auto;
   overflow-x: hidden;
@@ -668,7 +637,7 @@
   outline-offset: 2px;
 }
 
-.inlay-instance-heading {
+.inlay .inlay-instance-heading {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 16px;
@@ -1264,84 +1233,52 @@
 }
 
 /* Version history */
-
 .inlay-history {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
-
 .inlay-history__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
-  border: 1px solid var(--inlay-border);
-  border-radius: var(--inlay-radius);
-  font-size: 12px;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--inlay-border);
+}
+.inlay-history__item .inlay-badge {
+  margin-left: 6px;
+}
+
+.inlay-history__item:first-child {
+  padding-top: 0;
+}
+.inlay-history__item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 /* Pagination */
-
-.inlay-pagination__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.inlay-pagination {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-}
-
-.inlay-pagination__link {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--inlay-border-strong);
-  border-radius: var(--inlay-radius);
-  color: var(--inlay-text);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--inlay-text-muted);
 }
-
-.inlay-pagination__link:hover {
-  border-color: var(--inlay-text-muted);
+.inlay-pagination__count {
+  margin: 0;
 }
-
-.inlay-pagination__link:focus-visible {
-  outline: 2px solid var(--inlay-focus);
-  outline-offset: 1px;
-}
-
-.inlay-pagination__link--current {
-  background: var(--inlay-accent);
-  border-color: var(--inlay-accent);
-  color: var(--inlay-accent-contrast);
-}
-
-.inlay-pagination__link--disabled {
-  color: var(--inlay-text-faint);
-  border-color: var(--inlay-border);
-  cursor: default;
-}
-
-.inlay-pagination__dots {
-  display: inline-flex;
+.inlay-pagination__actions {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 32px;
-  color: var(--inlay-text-faint);
-  font-size: 12px;
+  gap: 12px;
 }
 
-/* Inspector tabs */
+/* Tabs */
 
 .inlay-tabs {
   display: flex;
@@ -1354,10 +1291,10 @@
 .inlay-tabs__tab {
   border: none;
   background: transparent;
-  padding: 7px 4px;
+  padding: 8px 4px;
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--inlay-text-muted);
   cursor: pointer;
@@ -1450,24 +1387,24 @@
 }
 
 .inlay-field__warning {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--inlay-danger);
-  margin-top: 4px;
+  margin: 4px 0 0;
 }
 
 /* A required-but-empty field is a normal, calm state while composing a
    page - not an error. Reserving red for a genuine validation failure
    (e.g. rejecting an uploaded file) keeps that signal meaningful. */
 .inlay-field__hint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--inlay-draft);
-  margin-top: 4px;
+  margin: 4px 0 0;
 }
 
 .inlay-field__option-description {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--inlay-text-muted);
-  margin-top: 5px;
+  margin: 4px 0 0;
 }
 
 /* Alpine's own convention for hiding an element until it has initialised,
@@ -1674,19 +1611,59 @@
     outline-offset: -2px;
   }
 
-  /* Grid semantics aren't useful once only one panel is ever visible at a
-     time - a plain section with each panel independently taking the full
-     height reads just as easily and avoids the empty-track sizing quirks
-     of a two-item grid with one item hidden. Still flex:1/min-height:0 from
-     the base rule above, so it fills whatever space the (possibly wrapped,
-     two-line) topbar and mobile tab bar leave behind. */
   .inlay-editor {
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
 
   .inlay-editor__sidebar,
   .inlay-editor__preview-column {
-    height: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* iOS zooms the page when a focused control's text is under 16px. */
+  .inlay :is(.inlay-input, .inlay-textarea, .inlay-select) {
+    font-size: 16px;
+  }
+
+  .inlay-topbar {
+    padding: 12px 16px;
+  }
+
+  .inlay-page {
+    padding: 16px;
+  }
+
+  .inlay-table-wrap .inlay-table,
+  .inlay-table-wrap .inlay-table tbody,
+  .inlay-table-wrap .inlay-table tr,
+  .inlay-table-wrap .inlay-table td {
+    display: block;
+  }
+
+  .inlay-table-wrap .inlay-table thead {
+    display: none;
+  }
+
+  .inlay-table-wrap .inlay-table tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--inlay-border);
+  }
+
+  .inlay-table-wrap .inlay-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .inlay-table-wrap .inlay-table td {
+    padding: 2px 0;
+    border: none;
+    overflow-wrap: anywhere;
+  }
+
+  .inlay-table-wrap .inlay-table__actions {
+    justify-content: flex-start;
+    margin-top: 8px;
   }
 
   .inlay-mobile-hide {
@@ -1839,4 +1816,255 @@
 .inlay-badge--hidden {
   background: color-mix(in srgb, var(--inlay-danger) 12%, transparent);
   color: var(--inlay-danger);
+}
+
+.inlay .inlay-topbar h1 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.inlay-topbar__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.inlay-topbar__title h1 {
+  overflow-wrap: anywhere;
+}
+
+.inlay-topbar__url {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--inlay-text-muted);
+  overflow-wrap: anywhere;
+}
+
+a.inlay-back-link {
+  text-decoration: none;
+}
+
+.inlay-tabs--bar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 32px;
+  background: var(--inlay-surface);
+}
+
+.inlay-tabs--bar .inlay-tabs__tab {
+  padding: 9px 4px;
+}
+
+.inlay-editor-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.inlay-panel {
+  padding: 24px;
+  background: var(--inlay-surface);
+  border: 1px solid var(--inlay-border);
+  border-radius: var(--inlay-radius-lg);
+}
+
+.inlay-panel--narrow {
+  max-width: 720px;
+}
+
+.inlay-panel > :last-child {
+  margin-bottom: 0;
+}
+
+.inlay .inlay-panel__heading {
+  margin-bottom: 14px;
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+.inlay-field__value {
+  margin: 0;
+}
+
+.inlay-field__error {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--inlay-danger);
+}
+
+.inlay-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(280px, calc(50% - 10px)), 1fr));
+  column-gap: 20px;
+}
+
+.inlay-field-grid + .inlay-field-grid {
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--inlay-border);
+}
+
+.inlay-field-grid__full {
+  grid-column: 1 / -1;
+}
+
+.inlay-search {
+  position: relative;
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.inlay-search .inlay-icon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: var(--inlay-text-faint);
+  pointer-events: none;
+}
+
+.inlay .inlay-search .inlay-input {
+  padding-left: 36px;
+}
+
+.inlay-table-wrap {
+  transition: opacity 120ms ease;
+}
+
+.inlay-table-wrap.is-loading {
+  opacity: 0.55;
+}
+
+.inlay-table__updated {
+  white-space: nowrap;
+}
+
+.inlay-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--inlay-radius);
+  background: transparent;
+  color: var(--inlay-text-muted);
+  cursor: pointer;
+}
+
+.inlay-icon-button:hover {
+  background: var(--inlay-bg);
+  color: var(--inlay-text);
+}
+
+.inlay-icon-button--danger:hover {
+  color: var(--inlay-danger);
+}
+
+.inlay-icon-button:focus-visible {
+  outline: 2px solid var(--inlay-focus);
+  outline-offset: 1px;
+}
+
+.inlay-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.inlay-button--danger-solid {
+  background: var(--inlay-danger);
+  border-color: var(--inlay-danger);
+  color: #ffffff;
+}
+
+.inlay-dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--inlay-border);
+  border-radius: var(--inlay-radius-lg);
+  background: var(--inlay-surface);
+  color: var(--inlay-text);
+  box-shadow: var(--inlay-shadow-md);
+}
+
+.inlay-dialog::backdrop {
+  background: rgba(20, 18, 14, 0.35);
+}
+
+.inlay-dialog__title {
+  font-size: 17px;
+}
+
+.inlay-dialog__body p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.inlay-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.inlay-repeater {
+  container-type: inline-size;
+}
+
+.inlay-repeater__item {
+  position: relative;
+}
+
+.inlay-repeater__item > .inlay-repeater__remove {
+  display: flex;
+  margin-left: auto;
+}
+
+.inlay-link-list .inlay-repeater__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.inlay-link-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.inlay-link-row .inlay-field__help {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .inlay-tabs--bar {
+    padding: 0 16px;
+  }
+
+  .inlay-panel {
+    padding: 16px;
+  }
+
+  .inlay-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (min-width: 560px) {
+  .inlay-link-row {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+  }
+
+  .inlay-link-list .inlay-repeater__remove {
+    margin-top: 4px;
+  }
 }

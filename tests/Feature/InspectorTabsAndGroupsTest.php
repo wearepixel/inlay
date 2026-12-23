@@ -23,13 +23,13 @@ it('renders tab navigation only when a section declares more than one tab', func
     $test = Livewire::test(PageEditor::class, ['page' => $page]);
 
     $test->call('selectSection', $tabbed->id)
-        ->assertSeeHtml('inlay-tabs')
+        ->assertSeeHtml('activeTab === 0')
         ->assertSee('Content')
         ->assertSee('Appearance')
         ->assertSee('SEO');
 
     $test->call('selectSection', $plain->id)
-        ->assertDontSeeHtml('inlay-tabs');
+        ->assertDontSeeHtml('activeTab === 0');
 });
 
 it('renders section() fields under a named, collapsible group heading', function () {
