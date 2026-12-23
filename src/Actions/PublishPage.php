@@ -51,7 +51,6 @@ final class PublishPage
                     // sparse) stored overrides - so a later change to the
                     // section's own constructor default never silently
                     // changes how this historical revision renders.
-                    // docs/v1-implementation-specification.md §13.
                     'id' => $section->id,
                     'handle' => $section->handle,
                     'order' => $section->order,

@@ -28,7 +28,6 @@ final class TestHeroSection extends Component implements InlaySection
     /**
      * The mapsToClass() mechanic is removed - a section maps a setting to
      * presentation with an ordinary computed method on its own class.
-     * docs/v1-implementation-specification.md §9.
      */
     public function layoutClass(): string
     {

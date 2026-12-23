@@ -54,8 +54,7 @@ final class PageEditor extends Component
      * Bumped on every action that changes what the page renders, and used
      * only as a query-string cache-buster on the preview iframe's src so a
      * settings change always forces a fresh, real HTTP render of the
-     * host application's own frontend rather than a stale cached one -
-     * docs/v1-implementation-specification.md §18.
+     * host application's own frontend rather than a stale cached one.
      */
     public int $previewVersion = 0;
 
@@ -262,8 +261,7 @@ final class PageEditor extends Component
             'order' => (int) ($this->page->sections()->max('order') + 1),
             // Deliberately sparse: a freshly-added section stores no
             // overrides at all. Its fields resolve entirely from the
-            // section's own defaults until an editor changes one -
-            // docs/v1-implementation-specification.md §12.
+            // section's own defaults until an editor changes one.
             'settings' => [],
         ]);
 

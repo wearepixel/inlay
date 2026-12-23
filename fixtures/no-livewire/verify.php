@@ -87,10 +87,10 @@ check('livewire/livewire is not installed in the fixture host', function (): boo
 
 check('Livewire\\Livewire is not autoloadable', fn (): bool => class_exists(Livewire::class) === false);
 
-check('wearepixel/inlay is installed in the fixture host', function (): bool {
+check('wearepixel/laravel-inlay is installed in the fixture host', function (): bool {
     $installed = json_decode((string) file_get_contents(__DIR__.'/vendor/composer/installed.json'), true);
 
-    return in_array('wearepixel/inlay', array_column($installed['packages'] ?? [], 'name'), true);
+    return in_array('wearepixel/laravel-inlay', array_column($installed['packages'] ?? [], 'name'), true);
 });
 
 // Testbench's skeleton has no vendor directory, so package discovery finds

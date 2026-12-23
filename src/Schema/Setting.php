@@ -10,7 +10,7 @@ final class Setting
      * Populated by DefinitionResolver from the owning section's
      * constructor, never by a developer. The constructor is the exclusive
      * source of truth for a top-level setting's nullability and default
-     * value - see docs/v1-implementation-specification.md §8, §9.
+     * value.
      */
     public bool $nullable = false;
 
@@ -77,7 +77,7 @@ final class Setting
         /**
          * Only meaningful for a Setting nested inside a repeater/group item
          * schema, which has no corresponding top-level constructor parameter
-         * to be authoritative instead (docs/v1-implementation-specification.md §9).
+         * to be authoritative instead.
          */
         public mixed $nestedDefault = null,
         public bool $hasNestedDefault = false,

@@ -15,7 +15,7 @@ return [
     | Applied when the host application calls Inlay::adminRoutes() (or the
     | combined Inlay::routes()) from its own routes/web.php. The package
     | registers no routes, and enforces no authentication or authorization,
-    | on its own - see docs/v1-implementation-specification.md. Add your own
+    | on its own. Add your own
     | guard here, e.g. ['web', 'auth'] or ['web', 'auth', 'can:manage-pages']
     | - the default of ['web'] leaves every admin action public.
     | Inlay::adminRoutes() also registers this same middleware as Livewire

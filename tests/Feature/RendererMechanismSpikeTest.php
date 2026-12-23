@@ -11,10 +11,9 @@ use WeArePixel\Inlay\Tests\Fixtures\Spike\SpikeInlineWidget;
 use WeArePixel\Inlay\Tests\Fixtures\Spike\SpikeThrowingComponent;
 
 /**
- * A focused spike proving the exact renderer mechanism the v1 specification commits
- * to, against this repo's pinned Laravel/Livewire versions, before any production
- * registry or renderer class is built. See docs/v1-implementation-specification.md
- * for the mechanism this test empirically confirms.
+ * A focused spike proving the exact renderer mechanism Inlay relies on,
+ * against this repo's pinned Laravel/Livewire versions, before any production
+ * registry or renderer class is built.
  */
 beforeEach(function () {
     Livewire::component('spike-inline-widget', SpikeInlineWidget::class);
