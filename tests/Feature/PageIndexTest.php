@@ -102,3 +102,17 @@ it('shows the homepage at its root url rather than as having no public path', fu
         ->assertDontSee('No public path')
         ->assertSee('/');
 });
+
+it('moves to the last page when a delete empties the current one', function () {
+    foreach (range(1, 21) as $number) {
+        Page::create(['title' => "Page {$number}", 'path' => "page-{$number}"]);
+    }
+
+    $component = Livewire::test(PageIndex::class)->call('gotoPage', 2);
+    $onLastPage = $component->viewData('pages')->first();
+
+    $component->call('delete', $onLastPage->id);
+
+    expect($component->viewData('pages')->currentPage())->toBe(1)
+        ->and($component->viewData('pages'))->toHaveCount(20);
+});

@@ -78,7 +78,7 @@
         <div class="inlay-editor__sidebar" :class="(mobilePanel === 'preview' ? 'inlay-mobile-hide ' : '') + (collapsed ? 'is-collapsed' : '')" :inert="collapsed">
 
             {{-- Section tree (default sidebar state) --}}
-            <div x-show="view === 'tree'" x-cloak x-transition.opacity.duration.120ms>
+            <div wire:key="pane-tree" x-show="view === 'tree'" x-cloak x-transition.opacity.duration.120ms>
                 <div class="inlay-editor__heading">
                     <span class="inlay-eyebrow">{{ __('inlay::admin.sections.heading') }}</span>
                     <button type="button" wire:click="openPicker" data-test="open-picker" class="inlay-button inlay-button--small inlay-button--primary">{{ __('inlay::admin.sections.add') }}</button>
@@ -163,7 +163,7 @@
             </div>
 
             {{-- Settings inspector (shown while a section is selected) --}}
-            <div x-show="view === 'settings'" x-cloak x-transition.opacity.duration.120ms>
+            <div wire:key="pane-settings" x-show="view === 'settings'" x-cloak x-transition.opacity.duration.120ms>
                 <div class="inlay-editor__heading">
                     <button type="button" class="inlay-back-link" x-on:click="backToTree()" data-test="back-to-sections">
                         <x-inlay::icon name="arrow-left" :size="12" /> {{ __('inlay::admin.sections.back') }}
@@ -210,7 +210,7 @@
             </div>
 
             {{-- Page settings (title, public path, metadata, homepage, publishing info) --}}
-            <div x-show="view === 'page-settings'" x-cloak x-transition.opacity.duration.120ms>
+            <div wire:key="pane-page-settings" x-show="view === 'page-settings'" x-cloak x-transition.opacity.duration.120ms>
                 <div class="inlay-editor__heading">
                     <button type="button" class="inlay-back-link" x-on:click="backToTree()" data-test="back-from-page-settings">
                         <x-inlay::icon name="arrow-left" :size="12" /> {{ __('inlay::admin.sections.back') }}
@@ -284,7 +284,7 @@
 
             {{-- Version history --}}
             @if ($showingHistory)
-                <div x-show="view === 'history'" x-cloak x-transition.opacity.duration.120ms>
+                <div wire:key="pane-history" x-show="view === 'history'" x-cloak x-transition.opacity.duration.120ms>
                     <div class="inlay-editor__heading">
                         <button type="button" class="inlay-back-link" wire:click="toggleHistory" data-test="close-history">
                             <x-inlay::icon name="arrow-left" :size="12" /> {{ __('inlay::admin.sections.back') }}

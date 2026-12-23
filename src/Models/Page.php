@@ -85,7 +85,7 @@ final class Page extends Model
      */
     public function revisions(): HasMany
     {
-        return $this->hasMany(PageRevision::class)->latest();
+        return $this->hasMany(PageRevision::class)->latest()->latest('id');
     }
 
     /**

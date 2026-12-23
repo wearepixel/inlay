@@ -31,3 +31,23 @@ it('lists revisions and restores a chosen one', function () {
 
     expect($page->sections()->first()->settings['heading'])->toBe('Original');
 });
+
+it('puts the restored title and search details back in the settings form, keeping an unsaved path', function () {
+    $page = Page::create(['title' => 'Original', 'path' => 'home', 'meta_title' => 'Original meta', 'meta_description' => 'Original description']);
+    $original = app(PublishPage::class)->execute($page);
+    $page->update(['title' => 'Changed', 'meta_title' => 'Changed meta', 'meta_description' => null]);
+
+    Livewire::test(PageEditor::class, ['page' => $page])
+        ->set('pagePath', 'typed-but-not-saved')
+        ->call('restore', $original->id)
+        ->assertSet('pageTitle', 'Original')
+        ->assertSet('pageMetaTitle', 'Original meta')
+        ->assertSet('pageMetaDescription', 'Original description')
+        ->assertSet('pagePath', 'typed-but-not-saved')
+        ->call('savePageSettings');
+
+    expect($page->fresh())
+        ->title->toBe('Original')
+        ->meta_title->toBe('Original meta')
+        ->meta_description->toBe('Original description');
+});
