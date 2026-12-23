@@ -41,7 +41,17 @@ return new class extends Migration
 
     private function change(string $table, string $column, UserKeyType $type): void
     {
+        if (! str_contains(strtolower(Schema::getColumnType($table, $column)), 'int')) {
+            return;
+        }
+
         $connection = Schema::getConnection();
+
+        // An integer id cannot name a user whose key is a UUID or ULID, and
+        // Postgres refuses to cast one to uuid.
+        if ($type === UserKeyType::Uuid || $type === UserKeyType::Ulid) {
+            $connection->table($table)->update([$column => null]);
+        }
 
         // Postgres has no implicit cast from bigint to uuid, and Blueprint's
         // using() for change() only exists from Laravel 13.
@@ -49,7 +59,7 @@ return new class extends Migration
             $grammar = $connection->getQueryGrammar();
             $wrapped = $grammar->wrap($column);
 
-            $connection->statement("alter table {$grammar->wrapTable($table)} alter column {$wrapped} type uuid using {$wrapped}::text::uuid");
+            $connection->statement("alter table {$grammar->wrapTable($table)} alter column {$wrapped} type uuid using null::uuid");
 
             return;
         }

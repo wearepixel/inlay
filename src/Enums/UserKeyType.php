@@ -6,6 +6,7 @@ namespace WeArePixel\Inlay\Enums;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
+use InvalidArgumentException;
 
 /**
  * The type of the host's user primary key, from config('inlay.user_key_type').
@@ -22,7 +23,13 @@ enum UserKeyType: string
 
     public static function configured(): self
     {
-        return self::from((string) config('inlay.user_key_type', 'int'));
+        $value = (string) config('inlay.user_key_type', self::Int->value);
+
+        return self::tryFrom($value) ?? throw new InvalidArgumentException(sprintf(
+            'inlay.user_key_type must be one of %s, [%s] given.',
+            implode(', ', array_column(self::cases(), 'value')),
+            $value,
+        ));
     }
 
     public function column(Blueprint $table, string $name): ColumnDefinition

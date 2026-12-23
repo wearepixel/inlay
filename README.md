@@ -64,6 +64,8 @@ php artisan inlay:doctor
 
 `inlay:install` detects your stack, wires the routes, views and admin guard, and can copy a starter kit of sections in Tailwind, Bootstrap or plain CSS. Then visit `/inlay/pages`.
 
+If your users have UUID or ULID keys, set `INLAY_USER_KEY_TYPE` to `uuid` or `ulid` in `.env` before you run `inlay:install`. It sizes the columns that record who published a page, and changing it after the migrations have run does nothing.
+
 To turn a page you already have into editable sections:
 
 ```bash

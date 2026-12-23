@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use WeArePixel\Inlay\Actions\PublishPage;
 use WeArePixel\Inlay\Facades\Inlay;
 use WeArePixel\Inlay\Mcp\InlayServer;
@@ -56,6 +57,19 @@ it('refuses to author sections while the feature is switched off, even with the 
         ->assertHasErrors(['switched off']);
 
     expect(DeclarativeSection::count())->toBe(0);
+});
+
+it('records a UUID user as the author of a section', function () {
+    Gate::define('inlay.author-sections', fn (User $user) => true);
+    config(['inlay.user_key_type' => 'uuid']);
+    (require __DIR__.'/../../../database/migrations/2026_11_24_000001_change_user_columns_to_configured_key_type.php')->up();
+    $this->user->setKeyType('string')->forceFill(['id' => $id = (string) Str::uuid()]);
+
+    InlayServer::actingAs($this->user)
+        ->tool(SaveSectionTool::class, ['section' => bandSection()])
+        ->assertHasNoErrors();
+
+    expect(DeclarativeSection::sole()->created_by)->toBe($id);
 });
 
 it('previews a dry-run section through a working link without saving it', function () {
