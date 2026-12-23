@@ -68,13 +68,14 @@ final class CreatePageTool extends InlayTool
         }
 
         try {
-            $page = DB::transaction(function () use ($createPage, $replace, $definition, $input) {
+            $page = DB::transaction(function () use ($request, $createPage, $replace, $definition, $input) {
                 $page = $createPage->execute(
                     definition: $definition,
                     title: $input['title'],
                     path: $input['path'] ?? null,
                     metaTitle: $input['meta_title'] ?? null,
                     metaDescription: $input['meta_description'] ?? null,
+                    createdBy: $this->userId($request),
                 );
 
                 if (isset($input['sections'])) {

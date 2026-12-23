@@ -6,6 +6,7 @@ namespace WeArePixel\Inlay\Actions;
 
 use Illuminate\Support\Facades\DB;
 use WeArePixel\Inlay\Enums\PageStatus;
+use WeArePixel\Inlay\Events\PagePublished;
 use WeArePixel\Inlay\Models\Page;
 use WeArePixel\Inlay\Models\PageRevision;
 use WeArePixel\Inlay\Models\PageSection;
@@ -90,6 +91,8 @@ final class PublishPage
             ]);
 
             $page->update(['status' => PageStatus::Published]);
+
+            PagePublished::dispatch($page, $revision, $createdBy);
 
             return $revision;
         });

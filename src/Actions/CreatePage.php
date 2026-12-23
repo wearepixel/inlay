@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WeArePixel\Inlay\Actions;
 
 use Illuminate\Support\Facades\DB;
+use WeArePixel\Inlay\Events\PageCreated;
 use WeArePixel\Inlay\Models\Page;
 use WeArePixel\Inlay\Pages\ResolvedPageDefinition;
 
@@ -24,6 +25,7 @@ final class CreatePage
         ?string $metaTitle = null,
         ?string $metaDescription = null,
         bool $isHomepage = false,
+        int|string|null $createdBy = null,
     ): Page {
         $page = DB::transaction(function () use ($definition, $title, $path, $metaTitle, $metaDescription) {
             $page = Page::create([
@@ -48,6 +50,8 @@ final class CreatePage
         if ($isHomepage) {
             $this->setPageAsHomepage->execute($page);
         }
+
+        PageCreated::dispatch($page, $createdBy);
 
         return $page;
     }

@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 use Livewire\WithPagination;
+use WeArePixel\Inlay\Actions\DeletePage;
 use WeArePixel\Inlay\Enums\PageStatus;
 use WeArePixel\Inlay\InlayManager;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
@@ -60,7 +61,7 @@ final class PageIndex extends Component
 
         app(InlayManager::class)->authorizeAdmin($page);
 
-        $page->delete();
+        app(DeletePage::class)->execute($page, auth()->id());
 
         $lastPage = $this->pages()->lastPage();
 

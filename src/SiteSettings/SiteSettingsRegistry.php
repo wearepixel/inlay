@@ -6,6 +6,7 @@ namespace WeArePixel\Inlay\SiteSettings;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use WeArePixel\Inlay\Events\SiteSettingUpdated;
 use WeArePixel\Inlay\Models\SiteSetting;
 use WeArePixel\Inlay\Schema\FieldType;
 use WeArePixel\Inlay\Schema\Settings;
@@ -111,7 +112,7 @@ final class SiteSettingsRegistry
      *
      * @return mixed the stored value, or null when the field is not declared
      */
-    public function store(string $handle, string $field, mixed $value): mixed
+    public function store(string $handle, string $field, mixed $value, int|string|null $updatedBy = null): mixed
     {
         $setting = $this->requireGroup($handle)->schema->field($field);
 
@@ -126,6 +127,8 @@ final class SiteSettingsRegistry
         $row->save();
 
         unset($this->resolved[$handle]);
+
+        SiteSettingUpdated::dispatch($handle, $field, $coerced, $updatedBy);
 
         return $coerced;
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WeArePixel\Inlay\Actions;
 
 use Illuminate\Support\Facades\DB;
+use WeArePixel\Inlay\Events\PageRestored;
 use WeArePixel\Inlay\Models\Page;
 use WeArePixel\Inlay\Models\PageRevision;
 use WeArePixel\Inlay\Pages\PageDefinitionRegistry;
@@ -40,7 +41,7 @@ final class RestorePageRevision
      */
     public function execute(PageRevision $revision, int|string|null $createdBy = null): ?PageRevision
     {
-        return DB::transaction(function () use ($revision, $createdBy) {
+        $published = DB::transaction(function () use ($revision, $createdBy) {
             $page = $revision->page;
             $resolvedDefinition = $this->definitions->resolveForPage($page);
             $lockedHandles = $resolvedDefinition !== null ? $resolvedDefinition->lockedSections : [];
@@ -97,6 +98,10 @@ final class RestorePageRevision
                 label: "Restored from revision #{$revision->id}",
             );
         });
+
+        PageRestored::dispatch($revision->page, $revision, $published, $createdBy);
+
+        return $published;
     }
 
     /**
