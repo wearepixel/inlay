@@ -40,7 +40,7 @@ final class PagesController
         }
 
         return view($view, [
-            'page' => $page,
+            'page' => $page->asPublished(),
             'composition' => $this->inlay->renderPage($page),
             'context' => null,
         ]);

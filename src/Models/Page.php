@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use WeArePixel\Inlay\Enums\PageStatus;
 use WeArePixel\Inlay\Support\Tables;
@@ -112,13 +113,22 @@ final class Page extends Model
     }
 
     /**
-     * The live/draft title an editor is currently working on - what the
-     * admin's own Page Settings panel shows. Public rendering through
-     * Inlay's own routing uses the latest revision's own snapshotted title
-     * instead (see PagesController), so editing this never changes what a
-     * live visitor sees until the next publish - the same guarantee already
-     * in place for Section settings, extended to Page-level metadata.
+     * This page with the title and search details of its latest published
+     * version, for rendering to visitors. The model itself holds the draft.
      */
+    public function asPublished(): self
+    {
+        $details = Arr::only($this->revisions()->first()->snapshot ?? [], ['title', 'meta_title', 'meta_description']);
+
+        $published = clone $this;
+        $published->forceFill($details);
+
+        // Kept clean so that saving this copy never writes the published title over the draft.
+        $published->syncOriginalAttributes(array_keys($details));
+
+        return $published;
+    }
+
     public function effectiveMetaTitle(): string
     {
         return $this->meta_title ?? $this->title;
