@@ -1,10 +1,10 @@
-{{-- Expects $id (the prefix of every field's id), $models (field => component property), $address (the notice under the path) and $pageType (a view for the page type, or null) --}}
+{{-- Expects $id (the prefix of every field's id), $models (field => component property), $address (the notice under the path) $pageType (a view for the page type, or null) and, on a page that opens on this form, $autofocus --}}
 @php
     $describedBy = fn (string $field): string => "{$id}-{$field}-hint".($errors->has($models[$field]) ? " {$id}-{$field}-error" : '');
 @endphp
 <div class="inlay-field">
     <label class="inlay-field__label" for="{{ $id }}-title">{{ __('inlay::admin.page_fields.title') }}</label>
-    <input id="{{ $id }}-title" type="text" wire:model="{{ $models['title'] }}" maxlength="255" class="inlay-input" @error($models['title']) aria-invalid="true" aria-describedby="{{ $id }}-title-error" @enderror data-test="{{ $id }}-title">
+    <input id="{{ $id }}-title" type="text" wire:model="{{ $models['title'] }}" maxlength="255" class="inlay-input" @if ($autofocus ?? false) autofocus @endif @error($models['title']) aria-invalid="true" aria-describedby="{{ $id }}-title-error" @enderror data-test="{{ $id }}-title">
     @error($models['title']) <p id="{{ $id }}-title-error" class="inlay-field__error">{{ $message }}</p> @enderror
 </div>
 

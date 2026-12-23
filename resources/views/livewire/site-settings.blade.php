@@ -5,6 +5,7 @@
     <div class="inlay-topbar">
         <div>
             <h1>{{ __('inlay::admin.settings.heading') }}</h1>
+            <x-inlay::intro :text="__('inlay::admin.settings.intro')" />
         </div>
         <div class="inlay-topbar__actions">
             <span wire:loading.delay wire:target="editingProps, imageUploads, addRepeaterItem, removeRepeaterItem, clearField" class="inlay-status inlay-status--saving">{{ __('inlay::admin.common.saving') }}</span>
@@ -32,15 +33,18 @@
             @endif
 
             <section class="inlay-panel" wire:key="settings-{{ $current->handle }}" data-test="settings-panel">
+                <div class="inlay-panel__header">
+                    <h2 class="inlay-panel__title">{{ $current->label }}</h2>
+                </div>
                 @foreach ($fieldGroups as $label => $groupFields)
                     <div class="inlay-field-grid">
                         @if ($label !== '')
-                            <h2 class="inlay-panel__heading">{{ $label }}</h2>
+                            <h3 class="inlay-panel__heading">{{ $label }}</h3>
                         @endif
                         @foreach ($groupFields as $field)
                             <div
                                 wire:key="field-{{ $current->handle }}-{{ $field->name }}"
-                                @class(['inlay-field-grid__full' => ! in_array($field->type, $halfWidthTypes, true)])
+                                @class(['inlay-field-grid__full' => ! in_array($field->name, $pairedFields, true)])
                                 @if ($field->visibilityExpression()) x-data x-show="{{ $field->visibilityExpression() }}" x-cloak x-transition @endif
                             >
                                 @include(\WeArePixel\Inlay\Facades\Inlay::fieldView($field->type), [

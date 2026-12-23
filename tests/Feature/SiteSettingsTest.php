@@ -98,3 +98,31 @@ it('removes an optional link', function () {
 
     expect(Inlay::setting('header.cta')->url)->toBe('');
 });
+
+it('pairs short fields that sit together and gives every other field the full width', function () {
+    Inlay::siteSettings('footer', Settings::make()
+        ->text('heading')->image('logo')
+        ->text('phone')->text('email')->text('location')
+        ->section('Legal', fn (Settings $legal) => $legal->text('company')->number('founded')));
+
+    expect(Livewire::test(SiteSettingsEditor::class, ['group' => 'footer'])->viewData('pairedFields'))
+        ->toBe(['phone', 'email', 'company', 'founded']);
+});
+
+it('names each row of a link list after its link, and clears one without removing the row', function () {
+    Inlay::siteSettings('menu', Settings::make()->repeater('links', Settings::make()->link('link')));
+
+    Livewire::test(SiteSettingsEditor::class, ['group' => 'menu'])
+        ->call('addRepeaterItem', 'links')
+        ->call('addRepeaterItem', 'links')
+        ->set('editingProps.links.0.link', ['label' => 'About', 'url' => '/about', 'openInNewTab' => false])
+        ->assertSeeHtml('aria-label="Link address: About"')
+        ->assertSeeHtml('aria-label="New tab: About"')
+        ->assertSeeHtml('aria-label="Remove About"')
+        ->assertSeeHtml('aria-label="Remove Links 2"')
+        ->assertSeeHtml("wire:click=\"clearField('links.0.link')\"")
+        ->call('clearField', 'links.0.link');
+
+    expect(Inlay::setting('menu.links'))->toHaveCount(2)
+        ->and(Inlay::setting('menu.links.0.link'))->toBeNull();
+});

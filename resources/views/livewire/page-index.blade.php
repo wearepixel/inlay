@@ -2,6 +2,7 @@
     <div class="inlay-topbar">
         <div>
             <h1>{{ __('inlay::admin.pages.heading') }}</h1>
+            <x-inlay::intro :text="__('inlay::admin.pages.intro')" />
         </div>
         <div class="inlay-topbar__actions">
             <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.create') }}" class="inlay-button inlay-button--primary" data-test="new-page"><x-inlay::icon name="plus" :size="14" /> {{ __('inlay::admin.pages.new_page') }}</a>
@@ -79,7 +80,7 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="inlay-table__updated"><time datetime="{{ $page->updated_at?->toIso8601String() }}" title="{{ $this->displayTime($page->updated_at) }}">{{ $page->updated_at?->diffForHumans() }}</time></td>
+                            <td class="inlay-table__updated"><span class="inlay-table__stacked-label">{{ __('inlay::admin.pages.column_updated') }}</span> <time datetime="{{ $page->updated_at?->toIso8601String() }}" title="{{ $this->displayTime($page->updated_at) }}">{{ $this->displayDate($page->updated_at) }}</time></td>
                             <td>
                                 <div class="inlay-table__actions">
                                     <a href="{{ \WeArePixel\Inlay\Facades\Inlay::adminUrl('pages.edit', $page) }}" class="inlay-button inlay-button--small"><x-inlay::icon name="pencil" :size="14" /> {{ __('inlay::admin.pages.edit') }} <span class="inlay-sr-only">{{ $page->title }}</span></a>

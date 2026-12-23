@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WeArePixel\Inlay\Livewire;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -100,13 +101,34 @@ final class SiteSettingsEditor extends Component
     {
         $registry = app(SiteSettingsRegistry::class);
         $current = $this->group !== null ? $registry->group($this->group) : null;
+        $fieldGroups = collect($current?->schema->fields() ?? [])->groupBy(fn (Setting $field): string => $field->group ?? '');
 
         return $this->adminView('inlay::livewire.site-settings', __('inlay::admin.titles.settings'), [
             'groups' => $registry->all(),
             'current' => $current,
-            'fieldGroups' => collect($current?->schema->fields() ?? [])->groupBy(fn (Setting $field): string => $field->group ?? ''),
-            'halfWidthTypes' => [FieldType::Text, FieldType::Number, FieldType::Select],
+            'fieldGroups' => $fieldGroups,
+            'pairedFields' => $fieldGroups->flatMap(fn (Collection $fields): array => $this->pairedFields($fields))->all(),
         ]);
+    }
+
+    /**
+     * The names of the short fields that share a row with the one beside them.
+     * Every other field takes the full width, so no row is left half empty.
+     *
+     * @param  Collection<int, Setting>  $fields
+     * @return array<int, string>
+     */
+    private function pairedFields(Collection $fields): array
+    {
+        $canPair = fn (Setting $field): bool => $field->visibleWhen === null
+            && in_array($field->type, [FieldType::Text, FieldType::Textarea, FieldType::Number, FieldType::Select], true);
+
+        return $fields
+            ->chunkWhile(fn (Setting $field, int $key, Collection $chunk): bool => $canPair($field) && $canPair($chunk->last()))
+            ->flatMap(fn (Collection $run): Collection => $run->take($run->count() - $run->count() % 2))
+            ->map(fn (Setting $field): string => $field->name)
+            ->values()
+            ->all();
     }
 
     private function loadGroup(): void

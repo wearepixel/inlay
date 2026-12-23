@@ -179,3 +179,31 @@ it('never scrolls the page itself while editing a long form', function (int $wid
 
     expect($editor->script('document.documentElement.scrollHeight - window.innerHeight'))->toBe(0);
 })->with([1280, 390]);
+
+it('keeps a dialog open while its action is running', function () {
+    $page = Page::create(['title' => 'Old offer', 'path' => 'old-offer']);
+
+    $list = visit('/inlay/pages');
+    $list->click("@delete-page-{$page->id}");
+    $list->script('Alpine.$data(document.querySelector("[data-test=confirm-delete-page]")).busy = true');
+    $list->keys('[data-test="confirm-delete-page"]', 'Escape')->keys('[data-test="confirm-delete-page"]', 'Escape');
+
+    expect($list->script('document.querySelector("[data-test=confirm-delete-page]").open'))->toBeTrue()
+        ->and($list->script('document.querySelector("[data-test=confirm-delete-page] [data-test=confirm-cancel]").disabled'))->toBeTrue();
+
+    $list->script('Alpine.$data(document.querySelector("[data-test=confirm-delete-page]")).busy = false');
+    $list->keys('[data-test="confirm-delete-page"]', 'Escape');
+
+    expect($list->script('document.querySelector("[data-test=confirm-delete-page]").open'))->toBeFalse();
+});
+
+it('starts a new page in the title field and keeps its buttons in view', function () {
+    $form = visit('/inlay/pages/create')->resize(1280, 400);
+
+    expect($form->script('document.activeElement.id'))->toBe('page-title');
+
+    $form->script('window.scrollTo(0, document.body.scrollHeight)');
+
+    expect($form->script('window.scrollY'))->toBeGreaterThan(0)
+        ->and((int) $form->script('document.querySelector(".inlay-topbar").getBoundingClientRect().top'))->toBe(0);
+});

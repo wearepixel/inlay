@@ -190,6 +190,11 @@ body.inlay {
   min-height: 0;
 }
 
+/* As tall as its content, or the sticky header scrolls away with the bottom of the frame. */
+.inlay-frame > :not(.inlay-editor-page) {
+  flex: 1 0 auto;
+}
+
 /* Passes .inlay-main's flex height through page-editor's Livewire root element. */
 .inlay-editor-page {
   display: flex;
@@ -207,6 +212,19 @@ body.inlay {
   padding: 12px 32px;
   border-bottom: 1px solid var(--inlay-border);
   background: var(--inlay-surface);
+}
+
+@media (min-width: 721px) {
+  .inlay-topbar--sticky {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+}
+
+.inlay-intro {
+  margin: 4px 0 0;
+  color: var(--inlay-text-muted);
 }
 
 .inlay-topbar__actions {
@@ -1880,6 +1898,14 @@ a.inlay-back-link {
   margin-bottom: 0;
 }
 
+.inlay-panel__header {
+  margin-bottom: 18px;
+}
+
+.inlay .inlay-panel__title {
+  font-size: 17px;
+}
+
 .inlay .inlay-panel__heading {
   margin-bottom: 14px;
   grid-column: 1 / -1;
@@ -1942,6 +1968,10 @@ a.inlay-back-link {
   white-space: nowrap;
 }
 
+.inlay-table__stacked-label {
+  display: none;
+}
+
 .inlay-icon-button {
   display: inline-flex;
   align-items: center;
@@ -1971,7 +2001,8 @@ a.inlay-back-link {
   outline-offset: 1px;
 }
 
-.inlay-button:disabled {
+.inlay-button:disabled,
+.inlay-icon-button:disabled {
   cursor: default;
   opacity: 0.5;
 }
@@ -2028,12 +2059,25 @@ a.inlay-back-link {
 
 .inlay-link-list .inlay-repeater__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
 }
 
+.inlay-repeater__clear {
+  margin-left: auto;
+}
+
+.inlay-link-list .inlay-repeater__clear + .inlay-repeater__remove {
+  margin-left: 0;
+}
+
+.inlay-link-list__head {
+  display: none;
+}
+
 .inlay-link-row {
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 0;
   display: grid;
   gap: 8px;
@@ -2053,19 +2097,38 @@ a.inlay-back-link {
     padding: 16px;
   }
 
+  .inlay-table__stacked-label {
+    display: inline;
+  }
+
   .inlay-field-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @container (min-width: 560px) {
+  .inlay-link-row,
+  .inlay-link-list__head {
+    display: grid;
+    grid-template-columns: 1fr 1fr 88px;
+    gap: 8px;
+  }
+
   .inlay-link-row {
-    grid-template-columns: 1fr 1fr auto;
     align-items: center;
   }
 
-  .inlay-link-list .inlay-repeater__remove {
-    margin-top: 4px;
+  /* Lines the headings up with the inputs: the row's own padding and border, then its icon buttons. */
+  .inlay-link-list__head {
+    padding: 0 calc(11px + 40px * var(--inlay-link-buttons)) 6px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--inlay-text-muted);
+  }
+
+  .inlay-link-list .inlay-repeater__item {
+    flex-wrap: nowrap;
+    align-items: center;
   }
 }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
 
+    // The empty 'heading' and 'intro' lines show nothing until your app gives them wording.
     'titles' => [
         'pages' => 'Pages · Inlay',
         'create_page' => 'Create page · Inlay',
@@ -31,6 +32,7 @@ return [
 
     'pages' => [
         'heading' => 'Pages',
+        'intro' => '',
         'search_placeholder' => 'Search by title',
         'search_label' => 'Search pages',
         'new_page' => 'New page',
@@ -72,6 +74,7 @@ return [
 
     'create' => [
         'heading' => 'New page',
+        'intro' => '',
         'submit' => 'Create page',
         'page_type_help' => 'Controls which sections this page may contain, and which structure it must retain. Cannot be changed after the page is created.',
         'will_publish_at' => 'Once published, it will be at :url.',
@@ -124,6 +127,7 @@ return [
         'delete' => 'Delete',
         'delete_label' => 'Delete :section',
         'delete_title' => 'Remove this section?',
+        'delete_accept' => 'Remove section',
         'delete_body' => 'It will be removed from the draft. The live page does not change until you publish.',
         'locked_cannot_remove' => "Locked by :definition - can't be removed",
         'required_cannot_remove' => 'Required by :definition - remove another instance first',
@@ -136,6 +140,8 @@ return [
     ],
 
     'page_settings' => [
+        'heading' => '',
+        'intro' => '',
         'type_unresolved' => "This page's type is no longer registered. A developer needs to resolve this before publishing.",
         'page_type_help' => 'Controls which sections this page may contain. Cannot be changed after creation.',
         'address' => 'Its address is :url.',
@@ -146,12 +152,15 @@ return [
     ],
 
     'history' => [
+        'heading' => '',
+        'intro' => '',
         'version' => 'Version :number',
         'latest' => 'Latest',
         'restored_from' => 'Restored from version :number',
         'restore' => 'Restore',
         'restore_label' => 'Restore version :number',
         'restore_title' => 'Restore this version?',
+        'restore_accept' => 'Restore version',
         'restore_body' => "It replaces the page's sections and is published straight away. If it breaks this page's rules, it goes into the draft instead.",
         'empty' => 'No versions yet. Publishing the page saves the first one.',
     ],
@@ -208,6 +217,7 @@ return [
 
     'settings' => [
         'heading' => 'Site settings',
+        'intro' => 'Changes save as you type.',
         'empty' => 'No site settings are registered.',
     ],
 
@@ -222,6 +232,8 @@ return [
         'new_tab' => 'New tab',
         'open_in_new_tab' => 'Open in new tab',
         'remove_link' => 'Remove link',
+        'clear_link' => 'Clear link',
+        'clear_named_link' => 'Clear :link',
         'add_item' => 'Add item',
         'add_link' => 'Add link',
         'remove_item' => 'Remove :item',
@@ -254,6 +266,7 @@ return [
         'duplicate' => 'Duplicate :block',
         'remove' => 'Remove :block',
         'remove_title' => 'Remove this block?',
+        'remove_accept' => 'Remove block',
         'none_registered' => 'No blocks are registered for this area.',
         'add' => '+ Add block',
     ],
