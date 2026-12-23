@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use WeArePixel\Inlay\Enums\PageStatus;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * @property int $id
@@ -38,6 +39,11 @@ final class Page extends Model
         'status' => PageStatus::Draft->value,
         'is_homepage' => false,
     ];
+
+    public function getTable(): string
+    {
+        return $this->table ?? Tables::Pages->name();
+    }
 
     /**
      * Normalises on write so every caller - page creation, a future Page

@@ -9,6 +9,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Table names
+    |--------------------------------------------------------------------------
+    |
+    | Set these before you run php artisan migrate. Changing one later does
+    | not rename a table that already exists.
+    |
+    */
+    'tables' => [
+        'pages' => 'inlay_pages',
+        'page_sections' => 'inlay_page_sections',
+        'page_revisions' => 'inlay_page_revisions',
+        'declarative_sections' => 'inlay_declarative_sections',
+        'site_settings' => 'inlay_site_settings',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | User key type
     |--------------------------------------------------------------------------
     |

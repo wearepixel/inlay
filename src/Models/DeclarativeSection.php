@@ -6,6 +6,7 @@ namespace WeArePixel\Inlay\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * @property int $id
@@ -23,4 +24,9 @@ final class DeclarativeSection extends Model
     protected $casts = [
         'definition' => 'array',
     ];
+
+    public function getTable(): string
+    {
+        return $this->table ?? Tables::DeclarativeSections->name();
+    }
 }

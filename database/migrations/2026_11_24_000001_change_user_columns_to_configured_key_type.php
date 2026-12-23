@@ -6,6 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use WeArePixel\Inlay\Enums\UserKeyType;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * The earlier migrations created created_by and updated_by as bigints. This
@@ -14,11 +15,6 @@ use WeArePixel\Inlay\Enums\UserKeyType;
  */
 return new class extends Migration
 {
-    private const COLUMNS = [
-        'page_revisions' => ['created_by'],
-        'declarative_sections' => ['created_by', 'updated_by'],
-    ];
-
     public function up(): void
     {
         $type = UserKeyType::configured();
@@ -27,11 +23,9 @@ return new class extends Migration
             return;
         }
 
-        foreach (self::COLUMNS as $table => $columns) {
-            foreach ($columns as $column) {
-                $this->change($table, $column, $type);
-            }
-        }
+        $this->change(Tables::PageRevisions->name(), 'created_by', $type);
+        $this->change(Tables::DeclarativeSections->name(), 'created_by', $type);
+        $this->change(Tables::DeclarativeSections->name(), 'updated_by', $type);
     }
 
     public function down(): void
