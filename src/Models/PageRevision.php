@@ -7,6 +7,7 @@ namespace WeArePixel\Inlay\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * @property int $id
@@ -25,6 +26,11 @@ final class PageRevision extends Model
     protected $casts = [
         'snapshot' => 'array',
     ];
+
+    public function getTable(): string
+    {
+        return $this->table ?? Tables::PageRevisions->name();
+    }
 
     /**
      * @return BelongsTo<Page, $this>

@@ -16,6 +16,7 @@ use WeArePixel\Inlay\Models\Page;
 use WeArePixel\Inlay\Pages\RouteConflicts;
 use WeArePixel\Inlay\Support\LivewireRequirement;
 use WeArePixel\Inlay\Support\SectionRegistry;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * Checks an installation and says exactly what to do about anything
@@ -153,7 +154,7 @@ final class DoctorCommand extends Command
      */
     private function pagesWithUrls(InlayManager $inlay): array
     {
-        if (! Schema::hasTable('pages')) {
+        if (! Schema::hasTable(Tables::Pages->name())) {
             return [];
         }
 
@@ -178,8 +179,8 @@ final class DoctorCommand extends Command
             return false;
         }
 
-        foreach (['pages', 'page_sections', 'page_revisions', 'inlay_site_settings'] as $table) {
-            if (! Schema::hasTable($table)) {
+        foreach (Tables::cases() as $table) {
+            if (! Schema::hasTable($table->name())) {
                 return false;
             }
         }
@@ -227,7 +228,7 @@ final class DoctorCommand extends Command
 
     private function hasPublishedHomepage(): bool
     {
-        if (! Schema::hasTable('pages')) {
+        if (! Schema::hasTable(Tables::Pages->name())) {
             return false;
         }
 

@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use WeArePixel\Inlay\Support\Tables;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        // Prefixed, unlike Inlay's other tables: hosts commonly own "site_settings".
-        Schema::create('inlay_site_settings', function (Blueprint $table) {
+        Schema::create(Tables::SiteSettings->name(), function (Blueprint $table) {
             $table->id();
             $table->string('handle')->unique();
             $table->json('values')->nullable();
@@ -21,6 +21,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('inlay_site_settings');
+        Schema::dropIfExists(Tables::SiteSettings->name());
     }
 };

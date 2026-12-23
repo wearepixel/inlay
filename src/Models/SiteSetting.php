@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WeArePixel\Inlay\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use WeArePixel\Inlay\Support\Tables;
 
 /**
  * One row per registered site settings group, holding only the fields an
@@ -15,9 +16,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class SiteSetting extends Model
 {
-    protected $table = 'inlay_site_settings';
-
     protected $fillable = ['handle', 'values'];
+
+    public function getTable(): string
+    {
+        return $this->table ?? Tables::SiteSettings->name();
+    }
 
     protected function casts(): array
     {

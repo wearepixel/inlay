@@ -93,7 +93,7 @@ it('records a UUID user as the publisher once an existing install switches user_
         ->call('publish')
         ->assertDispatched('page-published');
 
-    expect(Schema::getColumnType('page_revisions', 'created_by'))->toBe('varchar')
+    expect(Schema::getColumnType('inlay_page_revisions', 'created_by'))->toBe('varchar')
         ->and($page->revisions()->orderBy('id')->pluck('created_by')->all())->toBe([null, $userId]);
 
     (require __DIR__.'/../../database/migrations/2026_11_24_000001_change_user_columns_to_configured_key_type.php')->up();
