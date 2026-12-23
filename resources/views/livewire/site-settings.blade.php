@@ -4,21 +4,20 @@
 >
     <div class="inlay-topbar">
         <div>
-            <span class="inlay-eyebrow">{{ __('inlay::admin.settings.eyebrow') }}</span>
             <h1>{{ __('inlay::admin.settings.heading') }}</h1>
         </div>
         <div class="inlay-topbar__actions">
-            <span wire:loading.delay wire:target="editingProps, imageUploads" class="inlay-status inlay-status--saving">{{ __('inlay::admin.common.saving') }}</span>
+            <span wire:loading.delay wire:target="editingProps, imageUploads, addRepeaterItem, removeRepeaterItem, clearField" class="inlay-status inlay-status--saving">{{ __('inlay::admin.common.saving') }}</span>
             <span x-show="message" x-cloak x-text="message" x-transition.opacity class="inlay-status inlay-status--success" role="status" aria-live="polite"></span>
         </div>
     </div>
 
-    <div class="inlay-page inlay-site-settings">
+    <div class="inlay-page">
         @if ($current === null)
             <p class="inlay-inspector__empty">{{ __('inlay::admin.settings.empty') }}</p>
         @else
             @if (count($groups) > 1)
-                <div class="inlay-tabs" role="tablist">
+                <div class="inlay-tabs" role="tablist" aria-label="{{ __('inlay::admin.settings.heading') }}">
                     @foreach ($groups as $handle => $group)
                         <button
                             type="button"
@@ -32,16 +31,27 @@
                 </div>
             @endif
 
-            <div class="inlay-site-settings__fields" wire:key="settings-{{ $current->handle }}">
-                @foreach ($fields as $field)
-                    <div wire:key="field-{{ $current->handle }}-{{ $field->name }}" @if ($field->visibilityExpression()) x-data x-show="{{ $field->visibilityExpression() }}" x-cloak x-transition @endif>
-                        @include(\WeArePixel\Inlay\Facades\Inlay::fieldView($field->type), [
-                            'field' => $field,
-                            'modelPath' => "editingProps.{$field->name}",
-                        ])
+            <section class="inlay-panel" wire:key="settings-{{ $current->handle }}" data-test="settings-panel">
+                @foreach ($fieldGroups as $label => $groupFields)
+                    <div class="inlay-field-grid">
+                        @if ($label !== '')
+                            <h2 class="inlay-panel__heading">{{ $label }}</h2>
+                        @endif
+                        @foreach ($groupFields as $field)
+                            <div
+                                wire:key="field-{{ $current->handle }}-{{ $field->name }}"
+                                @class(['inlay-field-grid__full' => ! in_array($field->type, $halfWidthTypes, true)])
+                                @if ($field->visibilityExpression()) x-data x-show="{{ $field->visibilityExpression() }}" x-cloak x-transition @endif
+                            >
+                                @include(\WeArePixel\Inlay\Facades\Inlay::fieldView($field->type), [
+                                    'field' => $field,
+                                    'modelPath' => "editingProps.{$field->name}",
+                                ])
+                            </div>
+                        @endforeach
                     </div>
                 @endforeach
-            </div>
+            </section>
         @endif
     </div>
 </div>

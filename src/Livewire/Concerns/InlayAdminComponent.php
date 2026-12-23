@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WeArePixel\Inlay\Livewire\Concerns;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use WeArePixel\Inlay\InlayManager;
 use WeArePixel\Inlay\Models\Page;
@@ -23,6 +24,13 @@ trait InlayAdminComponent
     protected function authorizedPage(): ?Page
     {
         return null;
+    }
+
+    public function displayTime(?CarbonInterface $time): string
+    {
+        $timezone = config('inlay.admin.timezone') ?? config('app.timezone');
+
+        return $time?->toImmutable()->setTimezone($timezone)->isoFormat('D MMM YYYY, h:mm a') ?? '';
     }
 
     /**

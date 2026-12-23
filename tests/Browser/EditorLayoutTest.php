@@ -98,24 +98,18 @@ it('adding from the picker selects the new section and opens its settings', func
     $editor->assertMissing("@tree-item-{$section->id}");
 });
 
-it('opens Page Settings from the header with no JavaScript error, and returns to the tree', function () {
+it('opens the Settings tab with no JavaScript error, and returns to the sections', function () {
     $page = Page::create(['title' => 'Home', 'path' => 'home']);
 
     $editor = visit("/inlay/pages/{$page->id}/edit");
 
-    // Regression check: the header lives outside the section tree/preview
-    // pane's own markup - a real bug here had the "Page Settings" button's
-    // x-on:click call an Alpine method defined on a *different* x-data
-    // scope than the one wrapping the button, throwing "showPageSettings
-    // is not defined" and leaving the tree showing instead of switching to
-    // the Page Settings pane.
-    $editor->click('Page Settings')
+    $editor->click('@editor-tab-settings')
         ->assertVisible('#page-settings-title')
         ->assertNoJavaScriptErrors();
 
-    $editor->click('@back-from-page-settings')
+    $editor->click('@editor-tab-content')
         ->assertMissing('#page-settings-title')
-        ->assertSee('Sections');
+        ->assertVisible('@open-picker');
 });
 
 it('safely returns to the tree if the selected section is deleted', function () {
@@ -123,7 +117,6 @@ it('safely returns to the tree if the selected section is deleted', function () 
     $section = $page->sections()->create(['handle' => 'hero', 'order' => 0, 'settings' => []]);
 
     $editor = visit("/inlay/pages/{$page->id}/edit");
-    $editor->script('window.confirm = () => true;');
 
     $editor->click("@tree-item-{$section->id}")
         ->assertVisible('@setting-heading')
@@ -131,6 +124,7 @@ it('safely returns to the tree if the selected section is deleted', function () 
 
     $editor->hover("@tree-item-{$section->id}")
         ->click("@delete-{$section->id}")
+        ->click('[data-test="confirm-delete-section"] [data-test="confirm-accept"]')
         ->wait(1);
 
     $editor->assertMissing('@setting-heading')
@@ -157,3 +151,31 @@ it('does not overflow horizontally at a narrow viewport, and switches panels via
 
     $editor->assertNoJavaScriptErrors();
 });
+
+it('deletes a page from the list only once the dialog is confirmed', function () {
+    $page = Page::create(['title' => 'Old offer', 'path' => 'old-offer']);
+
+    $list = visit('/inlay/pages');
+    $list->click("@delete-page-{$page->id}")
+        ->assertSee('This cannot be undone.')
+        ->click('[data-test="confirm-delete-page"] [data-test="confirm-cancel"]')
+        ->wait(1);
+
+    expect(Page::count())->toBe(1);
+
+    $list->click("@delete-page-{$page->id}")
+        ->click('[data-test="confirm-delete-page"] [data-test="confirm-accept"]')
+        ->wait(1);
+
+    expect(Page::count())->toBe(0);
+    $list->assertMissing("@delete-page-{$page->id}")->assertNoJavaScriptErrors();
+});
+
+it('never scrolls the page itself while editing a long form', function (int $width) {
+    $page = Page::create(['title' => 'Home', 'path' => 'home']);
+
+    $editor = visit("/inlay/pages/{$page->id}/edit")->resize($width, 500);
+    $editor->click('@editor-tab-settings');
+
+    expect($editor->script('document.documentElement.scrollHeight - window.innerHeight'))->toBe(0);
+})->with([1280, 390]);

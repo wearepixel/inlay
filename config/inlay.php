@@ -71,6 +71,9 @@ return [
         | the admin inside instead of Inlay's own shell. It receives $slot and
         | $title. null uses Inlay's own layout.
         |
+        | 'timezone' - the timezone editors see dates in, e.g.
+        | 'Australia/Brisbane'. null uses the application's own.
+        |
         | 'fields' - Blade views that replace the editor's UI for a field type,
         | keyed by type (text, textarea, richtext, number, toggle, select,
         | image, link, repeater, group, blocks), e.g.
@@ -79,11 +82,12 @@ return [
         | resources/views/fields.
         |
         | 'editor_actions' - a Blade view rendered in the page editor's
-        | header, before Page Settings, given $page. For buttons or links of
+        | header, before Publish, given $page. For buttons or links of
         | your own, such as "View live page".
         */
         'ability' => 'inlay.manage-pages',
         'layout' => null,
+        'timezone' => null,
         'fields' => [],
         'editor_actions' => null,
     ],

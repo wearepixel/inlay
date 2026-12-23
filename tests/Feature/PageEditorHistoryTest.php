@@ -23,11 +23,10 @@ it('lists revisions and restores a chosen one', function () {
     app(PublishPage::class)->execute($page);
 
     Livewire::test(PageEditor::class, ['page' => $page])
-        ->call('toggleHistory')
         ->call('restore', $original->id)
         ->assertOk()
-        ->call('toggleHistory')
-        ->assertSee('Restored from revision');
+        ->assertSee('Version 3')
+        ->assertSee('Restored from version 1');
 
     expect($page->sections()->first()->settings['heading'])->toBe('Original');
 });

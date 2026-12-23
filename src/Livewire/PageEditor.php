@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace WeArePixel\Inlay\Livewire;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -17,6 +19,7 @@ use WeArePixel\Inlay\Actions\UpdatePageSettings;
 use WeArePixel\Inlay\InlayManager;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
 use WeArePixel\Inlay\Models\Page;
+use WeArePixel\Inlay\Models\PageRevision;
 use WeArePixel\Inlay\Models\PageSection;
 use WeArePixel\Inlay\Pages\PageDefinitionRegistry;
 use WeArePixel\Inlay\Pages\PageDefinitionValidator;
@@ -45,8 +48,6 @@ final class PageEditor extends Component
     public ?int $selectedSectionId = null;
 
     public ?string $selectedBlockId = null;
-
-    public bool $showingHistory = false;
 
     public bool $showingPicker = false;
 
@@ -652,17 +653,6 @@ final class PageEditor extends Component
         $this->dispatch('page-published');
     }
 
-    public function toggleHistory(): void
-    {
-        $this->showingHistory = ! $this->showingHistory;
-
-        // The contextual sidebar has no server-rendered "history" state of
-        // its own to react to - it decides what to show entirely
-        // client-side (see inlayEditorSidebar in inlay.js), so it needs to
-        // be told explicitly rather than inferring this from a prop change.
-        $this->dispatch('history-toggled', showing: $this->showingHistory);
-    }
-
     public function restore(int $revisionId): void
     {
         $revision = $this->page->revisions()->findOrFail($revisionId);
@@ -673,7 +663,6 @@ final class PageEditor extends Component
         $this->fillRevisionedPageSettings();
         $this->selectedSectionId = null;
         $this->editingProps = [];
-        $this->showingHistory = false;
         $this->bumpPreview();
 
         // $result is null when the restored content violates the Page's
@@ -709,7 +698,7 @@ final class PageEditor extends Component
         $schema = $selectedDefinition?->settings;
         $selectedBlock = $this->selectedBlockForView();
         $sectionTypes = collect(app(SectionRegistry::class)->all());
-        $revisions = $this->page->revisions()->get();
+        $savedUrl = app(InlayManager::class)->url($this->page);
 
         $pageDefinition = $this->resolvedDefinition();
         $requiredSectionHandles = $pageDefinition !== null ? $pageDefinition->requiredSections : [];
@@ -766,12 +755,40 @@ final class PageEditor extends Component
             'selectedBlock' => $selectedBlock,
             'inspectorTabs' => $this->inspectorTabs($schema),
             'previewUrl' => $this->previewUrl(),
-            'revisions' => $revisions,
-            'latestRevision' => $revisions->first(),
+            'versions' => $this->versions(),
+            'savedUrl' => $savedUrl,
+            'liveUrl' => $this->page->isPublished() && Route::has('inlay.pages.show') && app(RouteConflicts::class)->routeTaking($savedUrl) === null ? $savedUrl : null,
             'pageDefinition' => $pageDefinition,
+            'showsPageType' => $pageDefinition === null || count(app(PageDefinitionRegistry::class)->all()) > 1,
             'requiredSectionHandles' => $requiredSectionHandles,
             'lockedSectionHandles' => $lockedSectionHandles,
             'violations' => app(PageDefinitionValidator::class)->validate($this->page),
+        ]);
+    }
+
+    /**
+     * Newest first, numbered from the oldest. A restore is labelled with the
+     * id of the version it came from, which editors never see, so that is
+     * swapped for its number.
+     *
+     * @return Collection<int, array{id: int, number: int, label: ?string, published_at: Carbon}>
+     */
+    private function versions(): Collection
+    {
+        $revisions = $this->page->revisions()->get(['id', 'page_id', 'label', 'created_at']);
+        $numbers = $revisions->pluck('id')->reverse()->values()->flip()->map(fn (int $index): int => $index + 1);
+
+        return $revisions->toBase()->map(fn (PageRevision $revision): array => [
+            'id' => $revision->id,
+            'number' => $numbers[$revision->id],
+            'label' => $revision->label === null ? null : preg_replace_callback(
+                '/^Restored from revision #(\d+)$/',
+                fn (array $match): string => isset($numbers[(int) $match[1]])
+                    ? __('inlay::admin.history.restored_from', ['number' => $numbers[(int) $match[1]]])
+                    : $match[0],
+                $revision->label,
+            ),
+            'published_at' => $revision->created_at,
         ]);
     }
 

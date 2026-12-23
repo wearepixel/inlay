@@ -19,7 +19,7 @@
                 <button
                     type="button"
                     class="inlay-blocks__select"
-                    wire:click="selectBlock({{ $selectedSectionId }}, @js($blockId))"
+                    wire:click="selectBlock(@js($selectedSectionId), @js($blockId))"
                     data-test="select-block-{{ $blockId }}"
                 >
                     <span class="inlay-tree__label-name">{{ $definition?->name ?? $item['type'] ?? __('inlay::admin.blocks.unknown') }}</span>
@@ -31,7 +31,7 @@
                     <button type="button" class="inlay-tree__icon-button" wire:click="moveBlock(@js($blocksPath), @js($blockId), -1)" @disabled($index === 0) aria-label="{{ __('inlay::admin.blocks.move_up', ['block' => $definition?->name]) }}" data-test="move-block-up-{{ $blockId }}"><x-inlay::icon name="chevron-down" :size="12" class="inlay-icon--flip" /></button>
                     <button type="button" class="inlay-tree__icon-button" wire:click="moveBlock(@js($blocksPath), @js($blockId), 1)" @disabled($index === count($items) - 1) aria-label="{{ __('inlay::admin.blocks.move_down', ['block' => $definition?->name]) }}" data-test="move-block-down-{{ $blockId }}"><x-inlay::icon name="chevron-down" :size="12" /></button>
                     <button type="button" class="inlay-tree__icon-button" wire:click="duplicateBlock(@js($blocksPath), @js($blockId))" @disabled($atLimit) aria-label="{{ __('inlay::admin.blocks.duplicate', ['block' => $definition?->name]) }}"><x-inlay::icon name="duplicate" :size="13" /></button>
-                    <button type="button" class="inlay-tree__icon-button inlay-tree__icon-button--danger" wire:click="removeBlock(@js($blocksPath), @js($blockId))" wire:confirm="{{ __('inlay::admin.blocks.remove_confirm') }}" aria-label="{{ __('inlay::admin.blocks.remove', ['block' => $definition?->name]) }}" data-test="remove-block-{{ $blockId }}"><x-inlay::icon name="trash" :size="13" /></button>
+                    <button type="button" class="inlay-tree__icon-button inlay-tree__icon-button--danger" x-on:click="$dispatch('inlay-confirm', { name: 'remove-block', title: @js($definition?->name ?? $item['type'] ?? __('inlay::admin.blocks.unknown')), action: () => $wire.removeBlock(@js($blocksPath), @js($blockId)) })" aria-label="{{ __('inlay::admin.blocks.remove', ['block' => $definition?->name]) }}" data-test="remove-block-{{ $blockId }}"><x-inlay::icon name="trash" :size="13" /></button>
                 </span>
             </li>
         @endforeach
