@@ -8,3 +8,6 @@
 - The admin is now locked by default. `inlay.admin.ability` defaults to `inlay.manage-pages`, and nobody can open the admin until your app defines that ability. Set it to `false` to rely on the route middleware alone.
 - Deleting a page from the page list now checks the ability for that page.
 - Every table is now prefixed with `inlay_`, so Inlay no longer claims `pages`. To keep the names an existing install uses, set them in `inlay.tables` before you update.
+- Fixed: restoring a version left the old title and search details in the settings form, and saving the form wrote them back.
+- Fixed: deleting the only page on the last page of the list showed an empty list.
+- Fixed: markup added by a browser extension could swap the editor's sidebar panes.

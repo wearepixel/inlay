@@ -61,6 +61,12 @@ final class PageIndex extends Component
         app(InlayManager::class)->authorizeAdmin($page);
 
         $page->delete();
+
+        $lastPage = $this->pages()->lastPage();
+
+        if ($this->getPage() > $lastPage) {
+            $this->setPage($lastPage);
+        }
     }
 
     public function render(): View

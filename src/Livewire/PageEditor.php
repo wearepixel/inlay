@@ -82,11 +82,16 @@ final class PageEditor extends Component
     public function mount(Page $page): void
     {
         $this->page = $page;
-        $this->pageTitle = $page->title;
         $this->pagePath = $page->path ?? '';
-        $this->pageMetaTitle = $page->meta_title ?? '';
-        $this->pageMetaDescription = $page->meta_description ?? '';
         $this->pageIsHomepage = $page->is_homepage;
+        $this->fillRevisionedPageSettings();
+    }
+
+    private function fillRevisionedPageSettings(): void
+    {
+        $this->pageTitle = $this->page->title;
+        $this->pageMetaTitle = $this->page->meta_title ?? '';
+        $this->pageMetaDescription = $this->page->meta_description ?? '';
     }
 
     /**
@@ -669,6 +674,8 @@ final class PageEditor extends Component
 
         $result = app(RestorePageRevision::class)->execute($revision, auth()->id());
 
+        $this->page->refresh();
+        $this->fillRevisionedPageSettings();
         $this->selectedSectionId = null;
         $this->editingProps = [];
         $this->showingHistory = false;
