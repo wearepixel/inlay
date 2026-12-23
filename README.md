@@ -6,7 +6,9 @@ Let clients edit their Laravel site without letting them break it.
 
 You build the sections of a page in Blade, with your own CSS. The people who run the site arrange those sections, change the content, preview the real page and publish it. Every published version is kept, and can be restored.
 
-Full documentation is at [wearepixel.com.au/docs/inlay](https://wearepixel.com.au/docs/inlay/v1/introduction).
+![The page editor: a list of sections and their settings beside a live preview of the page](.github/editor.png)
+
+Full documentation is at [wearepixel.com.au/docs/laravel-inlay](https://wearepixel.com.au/docs/laravel-inlay).
 
 ## How it works
 
@@ -29,7 +31,7 @@ section(
 ?>
 <section class="py-24">
     <h2 class="text-4xl font-semibold">{{ $heading }}</h2>
-    {{ $body }}
+    {!! $body !!}
 </section>
 ```
 

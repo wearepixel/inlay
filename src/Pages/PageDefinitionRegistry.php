@@ -105,7 +105,7 @@ final class PageDefinitionRegistry
         $default = $this->normalizeHandles($definitionClass, 'defaultSections', $instance->defaultSections(), allowDuplicates: true);
 
         // A locked Section is always also required
-        // (docs/inlay/v1/page-definitions#locked) - rejecting the
+        // (docs/laravel-inlay/v1/page-definitions#locked) - rejecting the
         // contradiction here is preferred over silently normalising it in
         // either direction, per the same
         // "fail loudly on a genuine developer mistake" philosophy as
@@ -150,7 +150,7 @@ final class PageDefinitionRegistry
     /**
      * Normalises a PageDefinition method's Section references into stable,
      * verified handles - never accepting a bare, untyped string, which
-     * SectionHandle exists specifically to rule out (docs/inlay/v1/page-definitions).
+     * SectionHandle exists specifically to rule out (docs/laravel-inlay/v1/page-definitions).
      *
      * $references is intentionally typed as `mixed` element-wise, not the
      * `class-string<InlaySection>|SectionHandle` the public API documents and

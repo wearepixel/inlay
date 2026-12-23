@@ -36,7 +36,7 @@ final class PageCreate extends Component
      * The URL this page will resolve to once published, shown live beneath
      * the path field so an editor sees the effect of the active
      * Inlay::pageRoutes() prefix without it ever being stored on the Page
-     * itself (docs/inlay/v1/routing).
+     * itself (docs/laravel-inlay/v1/routing).
      */
     #[Computed]
     public function effectiveUrl(): ?string
@@ -63,7 +63,7 @@ final class PageCreate extends Component
      * Every registered Page Definition, for the "Page type" selector - the
      * view hides the selector entirely when only the built-in unrestricted
      * one exists, so a developer who never needs this feature sees no
-     * extra ceremony at all (docs/inlay/v1/page-definitions#page-creation).
+     * extra ceremony at all (docs/laravel-inlay/v1/page-definitions#page-creation).
      *
      * @return array<int, ResolvedPageDefinition>
      */
