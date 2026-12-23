@@ -12,9 +12,9 @@ use WeArePixel\Inlay\Schema\Setting;
 use WeArePixel\Inlay\Schema\Settings;
 use WeArePixel\Inlay\Styling\CompiledStylesheets;
 use WeArePixel\Inlay\Support\Definition;
+use WeArePixel\Inlay\Support\LinkValue;
 use WeArePixel\Inlay\Support\SectionRegistry;
 use WeArePixel\Inlay\Support\SourceType;
-use WeArePixel\Inlay\Support\LinkValue;
 
 /**
  * Turns an agent-authored section definition (settings plus an element tree)
