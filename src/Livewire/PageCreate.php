@@ -82,6 +82,10 @@ final class PageCreate extends Component
             'metaDescription' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        if ($this->isHomepage) {
+            $this->authorizeReplacingHomepage();
+        }
+
         $registry = app(PageDefinitionRegistry::class);
         $definition = $registry->definition($this->definitionHandle) ?? $registry->default();
 

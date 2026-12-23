@@ -18,6 +18,7 @@ use WeArePixel\Inlay\Actions\RestorePageRevision;
 use WeArePixel\Inlay\Actions\UpdatePageSettings;
 use WeArePixel\Inlay\InlayManager;
 use WeArePixel\Inlay\Livewire\Concerns\InlayAdminComponent;
+use WeArePixel\Inlay\Livewire\Concerns\StoresImageUploads;
 use WeArePixel\Inlay\Models\Page;
 use WeArePixel\Inlay\Models\PageRevision;
 use WeArePixel\Inlay\Models\PageSection;
@@ -41,6 +42,7 @@ use WeArePixel\Inlay\Support\SettingsCoercer;
 final class PageEditor extends Component
 {
     use InlayAdminComponent;
+    use StoresImageUploads;
     use WithFileUploads;
 
     public Page $page;
@@ -130,6 +132,10 @@ final class PageEditor extends Component
             'pageMetaTitle' => ['nullable', 'string', 'max:255'],
             'pageMetaDescription' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        if ($this->pageIsHomepage) {
+            $this->authorizeReplacingHomepage();
+        }
 
         app(UpdatePageSettings::class)->execute(
             $this->page,
@@ -616,13 +622,7 @@ final class PageEditor extends Component
             return;
         }
 
-        $this->validate([
-            "imageUploads.{$key}" => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
-        ]);
-
-        $path = $value->store('inlay', config('inlay.disk', 'public'));
-
-        data_set($this->editingProps, $key, $path);
+        data_set($this->editingProps, $key, $this->storeImageUpload($value, $key));
         $this->persistSetting(explode('.', $key)[0]);
     }
 

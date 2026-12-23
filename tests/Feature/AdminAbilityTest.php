@@ -124,3 +124,24 @@ it('does not delete a page the ability refuses, even from a page list it allows'
 
     expect(Page::pluck('id')->all())->toBe([$about->id]);
 });
+
+it('stops an editor limited to one page from taking the homepage from another', function () {
+    $homepage = Page::create(['title' => 'Home', 'path' => 'home', 'is_homepage' => true]);
+    $own = Page::create(['title' => 'Venue', 'path' => 'venue']);
+    config(['inlay.admin.ability' => 'edit-own-page']);
+    Gate::define('edit-own-page', fn (?User $user, ?Page $page = null) => $page === null || $page->is($own));
+
+    Livewire::test(PageEditor::class, ['page' => $own])
+        ->set('pageIsHomepage', true)
+        ->call('savePageSettings')
+        ->assertForbidden();
+
+    Livewire::test(PageCreate::class)
+        ->set('title', 'New home')
+        ->set('isHomepage', true)
+        ->call('save')
+        ->assertForbidden();
+
+    expect($homepage->fresh()->is_homepage)->toBeTrue()
+        ->and(Page::count())->toBe(2);
+});
