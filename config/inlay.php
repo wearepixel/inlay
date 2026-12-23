@@ -29,10 +29,9 @@ return [
     |
     | Applied when the host application calls Inlay::adminRoutes() (or the
     | combined Inlay::routes()) from its own routes/web.php. The package
-    | registers no routes, and enforces no authentication or authorization,
-    | on its own. Add your own
-    | guard here, e.g. ['web', 'auth'] or ['web', 'auth', 'can:manage-pages']
-    | - the default of ['web'] leaves every admin action public.
+    | registers no routes on its own. Add 'auth' here, e.g. ['web', 'auth'],
+    | so visitors who are not signed in are sent to your login page, and say
+    | who may edit pages with 'ability' below.
     | Inlay::adminRoutes() also registers this same middleware as Livewire
     | "persistent" middleware, so it re-runs on every subsequent admin
     | action (add/reorder/delete a section, persist a setting, publish), not
@@ -48,7 +47,8 @@ return [
         | the first load and on every Livewire action after it, receiving the
         | Page where there is one. Unlike the middleware above, it still
         | applies when a host mounts Inlay's components on its own routes.
-        | null leaves access to the middleware alone.
+        | Nobody can open the admin until you define this ability. false
+        | leaves access to the middleware alone.
         |
         | 'layout' - a Blade component name (e.g. 'layouts.admin') to render
         | the admin inside instead of Inlay's own shell. It receives $slot and
@@ -65,7 +65,7 @@ return [
         | header, before Page Settings, given $page. For buttons or links of
         | your own, such as "View live page".
         */
-        'ability' => null,
+        'ability' => 'inlay.manage-pages',
         'layout' => null,
         'fields' => [],
         'editor_actions' => null,

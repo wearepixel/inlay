@@ -45,6 +45,13 @@ abstract class TestCase extends Orchestra
         $app['view']->addLocation(__DIR__.'/Fixtures/views');
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['inlay.admin.ability' => false]);
+    }
+
     protected function defineRoutes($router): void
     {
         // A named 'login' route is all Illuminate\Auth\Middleware\Authenticate

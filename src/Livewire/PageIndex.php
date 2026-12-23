@@ -52,7 +52,15 @@ final class PageIndex extends Component
 
     public function delete(int $pageId): void
     {
-        Page::whereKey($pageId)->delete();
+        $page = Page::find($pageId);
+
+        if ($page === null) {
+            return;
+        }
+
+        app(InlayManager::class)->authorizeAdmin($page);
+
+        $page->delete();
     }
 
     public function render(): View
