@@ -17,8 +17,7 @@ use WeArePixel\Inlay\Schema\Settings;
  * Builds a section's resolved Settings definition from constructor-property
  * attributes, the optional fluent settings() method, and the constructor
  * itself - the exclusive source of truth for a top-level setting's
- * nullability and default value. See docs/v1-implementation-specification.md
- * §7-§9.
+ * nullability and default value.
  *
  * A constructor parameter is never an editor setting unless explicitly
  * exposed by an attribute or a settings() entry - anything else (an injected

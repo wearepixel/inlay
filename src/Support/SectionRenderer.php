@@ -20,8 +20,7 @@ use WeArePixel\Inlay\Schema\Settings;
  * Renders each registered section through Laravel's real view engine -
  * a class-based section through a genuine, compiled Blade component tag
  * (<x-dynamic-component> resolved via a registered alias, per the mechanism
- * proven in tests/Feature/RendererMechanismSpikeTest.php and documented in
- * docs/v1-implementation-specification.md §5); a single-file section
+ * proven in tests/Feature/RendererMechanismSpikeTest.php); a single-file section
  * through View::file() against its own Blade file directly. Both paths are
  * real Blade compilation, never manual `new $sectionClass(...)`
  * construction - which is what lets either kind's own view freely nest a
@@ -48,8 +47,7 @@ final class SectionRenderer
      * Inlay understands (the collection currently being viewed, the
      * authenticated customer) - a section whose Blade view declares a
      * matching property picks it up the same way it already picks up an
-     * ordinary container-resolvable dependency (docs/v1-implementation-
-     * specification.md §9). Inlay itself never inspects or validates its
+     * ordinary container-resolvable dependency. Inlay itself never inspects or validates its
      * values, never persists it, and never includes it in a revision
      * snapshot - PublishPage resolves and freezes $settings alone.
      *
@@ -156,8 +154,7 @@ final class SectionRenderer
      * Effective settings = current defaults merged with stored overrides.
      * The same algorithm handles a sparse draft (most keys absent, falling
      * through to the default) and an already fully-resolved published
-     * snapshot (every key present, so the stored value always wins) -
-     * docs/v1-implementation-specification.md §12-§13.
+     * snapshot (every key present, so the stored value always wins).
      *
      * @param  array<string, mixed>  $stored
      * @return array<string, mixed>
@@ -411,7 +408,7 @@ final class SectionRenderer
      * An orphaned enum value (a stored value that no longer matches any case,
      * because a case was removed after content referencing it was created)
      * falls back to the constructor default and logs a structured warning
-     * for public rendering - docs/v1-implementation-specification.md §10.
+     * for public rendering.
      */
     private function hydrateEnum(string $owner, Setting $setting, mixed $value): mixed
     {

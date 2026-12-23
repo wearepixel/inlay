@@ -265,8 +265,7 @@ final class Settings
     /**
      * A schema-level default, permitted only for a Setting nested inside a
      * repeater/group item schema, which has no top-level constructor
-     * parameter to be authoritative instead. See
-     * docs/v1-implementation-specification.md §9 for the exact boundary -
+     * parameter to be authoritative instead -
      * DefinitionResolver rejects this being used anywhere else.
      */
     public function default(mixed $default): self
