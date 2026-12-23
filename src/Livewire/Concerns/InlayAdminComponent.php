@@ -34,9 +34,19 @@ trait InlayAdminComponent
 
     public function displayTime(?CarbonInterface $time): string
     {
+        return $this->formatForEditors($time, 'D MMM YYYY, h:mm a');
+    }
+
+    public function displayDate(?CarbonInterface $time): string
+    {
+        return $this->formatForEditors($time, 'D MMM YYYY');
+    }
+
+    private function formatForEditors(?CarbonInterface $time, string $format): string
+    {
         $timezone = config('inlay.admin.timezone') ?? config('app.timezone');
 
-        return $time?->toImmutable()->setTimezone($timezone)->isoFormat('D MMM YYYY, h:mm a') ?? '';
+        return $time?->toImmutable()->setTimezone($timezone)->isoFormat($format) ?? '';
     }
 
     /**

@@ -131,3 +131,14 @@ it('keeps the search and filter when moving between pages of results', function 
         ->assertSee('Showing 21 to 25 of 25')
         ->assertDontSee('Article');
 });
+
+it('shows the date a page changed in the editors\' timezone, and the count on a single page of results', function () {
+    config(['inlay.admin.timezone' => 'Australia/Brisbane']);
+    $this->travelTo('2026-03-01 20:00:00');
+    Page::create(['title' => 'About', 'path' => 'about']);
+
+    Livewire::test(PageIndex::class)
+        ->assertSeeHtml('>2 Mar 2026</time>')
+        ->assertSee('Showing 1 to 1 of 1')
+        ->assertDontSeeHtml('data-test="pagination-next"');
+});

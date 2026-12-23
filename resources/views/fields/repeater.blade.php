@@ -10,11 +10,24 @@
 <div @class(['inlay-repeater', 'inlay-link-list' => $isLinkList]) data-test="repeater-{{ $field->name }}">
     @include('inlay::fields.partials.label', ['field' => $field, 'labelFor' => null])
 
+    @if ($isLinkList && $repeaterItems !== [])
+        <div class="inlay-link-list__head" style="--inlay-link-buttons: {{ $itemFields[0]->required ? 1 : 2 }}" aria-hidden="true">
+            <span>{{ __('inlay::admin.fields.link_label_placeholder') }}</span>
+            <span>{{ __('inlay::admin.fields.link_url_label') }}</span>
+        </div>
+    @endif
+
     @foreach ($repeaterItems as $index => $item)
-        @php $itemName = $field->displayLabel().' '.($index + 1); @endphp
+        @php
+            $link = $isLinkList ? ($item[$itemFields[0]->name] ?? null) : null;
+            $itemName = filled($link['label'] ?? null) ? $link['label'] : $field->displayLabel().' '.($index + 1);
+        @endphp
         <div class="inlay-repeater__item" role="group" aria-label="{{ $itemName }}" wire:key="repeater-{{ $repeaterPath }}-{{ $index }}">
             @if ($isLinkList)
-                @include('inlay::fields.partials.link-row', ['field' => $itemFields[0], 'modelPath' => "{$modelPath}.{$index}.{$itemFields[0]->name}"])
+                @include('inlay::fields.partials.link-row', ['field' => $itemFields[0], 'modelPath' => "{$modelPath}.{$index}.{$itemFields[0]->name}", 'linkName' => $itemName])
+                @unless ($itemFields[0]->required)
+                    <button type="button" wire:click="clearField(@js("{$repeaterPath}.{$index}.{$itemFields[0]->name}"))" @disabled(blank($link['label'] ?? null) && blank($link['url'] ?? null)) class="inlay-icon-button inlay-repeater__clear" title="{{ __('inlay::admin.fields.clear_link') }}" aria-label="{{ __('inlay::admin.fields.clear_named_link', ['link' => $itemName]) }}" data-test="clear-item-{{ $field->name }}-{{ $index }}"><x-inlay::icon name="unlink" :size="16" /></button>
+                @endunless
             @else
                 @foreach ($itemFields as $subField)
                     @continue(! $subField->isVisible($item))

@@ -1,10 +1,11 @@
 @use('Illuminate\Support\HtmlString')
 @use('WeArePixel\Inlay\Facades\Inlay')
 <div>
-    <div class="inlay-topbar">
+    <div class="inlay-topbar inlay-topbar--sticky">
         <div>
             <a href="{{ Inlay::adminUrl('pages.index') }}" class="inlay-back-link"><x-inlay::icon name="arrow-left" :size="14" /> {{ __('inlay::admin.editor.all_pages') }}</a>
             <h1>{{ __('inlay::admin.create.heading') }}</h1>
+            <x-inlay::intro :text="__('inlay::admin.create.intro')" />
         </div>
         <div class="inlay-topbar__actions">
             <a href="{{ Inlay::adminUrl('pages.index') }}" class="inlay-button">{{ __('inlay::admin.common.cancel') }}</a>
@@ -14,8 +15,10 @@
 
     <form id="page-create-form" class="inlay-page" wire:submit="save" novalidate>
         <section class="inlay-panel inlay-panel--narrow">
+            @include('inlay::livewire.partials.panel-header', ['heading' => __('inlay::admin.page_settings.heading'), 'intro' => __('inlay::admin.page_settings.intro')])
             @include('inlay::livewire.partials.page-fields', [
                 'id' => 'page',
+                'autofocus' => true,
                 'models' => ['title' => 'title', 'path' => 'path', 'homepage' => 'isHomepage', 'meta-title' => 'metaTitle', 'meta-description' => 'metaDescription'],
                 'pageType' => count($this->definitions) > 1 ? 'inlay::livewire.partials.page-type-select' : null,
                 'address' => $this->effectiveUrl

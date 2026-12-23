@@ -296,6 +296,7 @@
     <div id="editor-panel-settings" role="tabpanel" aria-labelledby="editor-tab-settings" x-show="tab === 'settings'" x-cloak class="inlay-editor-pane">
         <form id="page-settings-form" class="inlay-page" wire:submit="savePageSettings" novalidate>
             <section class="inlay-panel inlay-panel--narrow">
+                @include('inlay::livewire.partials.panel-header', ['heading' => __('inlay::admin.page_settings.heading'), 'intro' => __('inlay::admin.page_settings.intro')])
                 @include('inlay::livewire.partials.page-fields', [
                     'id' => 'page-settings',
                     'models' => ['title' => 'pageTitle', 'path' => 'pagePath', 'homepage' => 'pageIsHomepage', 'meta-title' => 'pageMetaTitle', 'meta-description' => 'pageMetaDescription'],
@@ -314,6 +315,7 @@
     <div id="editor-panel-history" role="tabpanel" aria-labelledby="editor-tab-history" x-show="tab === 'history'" x-cloak class="inlay-editor-pane">
         <div class="inlay-page">
             <section class="inlay-panel inlay-panel--narrow">
+                @include('inlay::livewire.partials.panel-header', ['heading' => __('inlay::admin.history.heading'), 'intro' => __('inlay::admin.history.intro')])
                 @if ($versions->isEmpty())
                     <p class="inlay-empty-state" data-test="history-empty">{{ __('inlay::admin.history.empty') }}</p>
                 @else
@@ -345,17 +347,17 @@
         </div>
     </div>
 
-    <x-inlay::confirm name="delete-section" :title="__('inlay::admin.sections.delete_title')" :confirm="__('inlay::admin.common.remove')" danger>
+    <x-inlay::confirm name="delete-section" :title="__('inlay::admin.sections.delete_title')" :confirm="__('inlay::admin.sections.delete_accept')" danger>
         <p><strong x-text="item.title"></strong></p>
         <p>{{ __('inlay::admin.sections.delete_body') }}</p>
     </x-inlay::confirm>
 
-    <x-inlay::confirm name="remove-block" :title="__('inlay::admin.blocks.remove_title')" :confirm="__('inlay::admin.common.remove')" danger>
+    <x-inlay::confirm name="remove-block" :title="__('inlay::admin.blocks.remove_title')" :confirm="__('inlay::admin.blocks.remove_accept')" danger>
         <p><strong x-text="item.title"></strong></p>
         <p>{{ __('inlay::admin.sections.delete_body') }}</p>
     </x-inlay::confirm>
 
-    <x-inlay::confirm name="restore-version" :title="__('inlay::admin.history.restore_title')" :confirm="__('inlay::admin.history.restore')">
+    <x-inlay::confirm name="restore-version" :title="__('inlay::admin.history.restore_title')" :confirm="__('inlay::admin.history.restore_accept')">
         <p><strong x-text="item.title"></strong></p>
         <p>{{ __('inlay::admin.history.restore_body') }}</p>
     </x-inlay::confirm>

@@ -21,5 +21,11 @@
 - Fixed: rich text over 20,000 characters lost its end when saved.
 - Fixed: `tel:` links were removed from rich text and link fields.
 - Fixed: a page's title and search details changed on the live site as soon as they were saved. They now wait for the next publish, as documented. A title you saved without publishing goes back to the last published one until you publish the page again. If you render pages from your own route, pass your view `$page->asPublished()`.
+- The page list shows the date each page changed, and how many pages there are.
+- Site settings pair short fields only when two sit together, so a field on its own takes the full width.
+- Lists of links have column headings and a clear button, and each control says which link it belongs to.
+- Dialogs cannot be closed while their action is running.
+- A new page opens with the cursor in the title, and its buttons stay in view as you scroll.
+- Your app can add an introduction under each admin heading in its translations.
 - Security: someone who could already edit pages could upload a file that was not an image, such as an HTML page, by sending a crafted request.
 - Security: where the ability limits an editor to certain pages, they could still replace a homepage they were not allowed to edit.
