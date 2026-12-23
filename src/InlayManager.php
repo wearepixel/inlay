@@ -28,7 +28,7 @@ use WeArePixel\Inlay\Support\SectionRenderer;
  * The single developer-facing entry point for wiring Inlay into a host
  * application: registering the packaged admin routes, and telling the
  * preview iframe which host-owned view renders a composition using the
- * application's real frontend - docs/v1-implementation-specification.md §18.
+ * application's real frontend.
  */
 final class InlayManager
 {

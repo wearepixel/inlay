@@ -54,8 +54,7 @@ final class RestorePageRevision
                 // exists (it was just deleted above) - a fresh row gets a
                 // fresh id. The snapshot's fully-resolved `settings` are
                 // written back verbatim as explicit overrides on that new
-                // row, per docs/v1-implementation-specification.md §13 -
-                // never reverse-engineered into "which values were once
+                // row, never reverse-engineered into "which values were once
                 // inherited defaults."
                 $page->sections()->create([
                     'handle' => $sectionData['handle'],

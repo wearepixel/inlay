@@ -1,33 +1,80 @@
-# Inlay
+# Laravel Inlay
 
-Editable pages for Laravel applications, built from your own Blade sections. You build the sections - the complex Tailwind or Bootstrap layouts - and the people who run the site compose pages from them, edit their content, preview against the real frontend, and publish, with every version kept.
+[![Tests](https://img.shields.io/github/actions/workflow/status/wearepixel/laravel-inlay/tests.yml?label=tests)](https://github.com/wearepixel/laravel-inlay/actions/workflows/tests.yml)
 
-To learn all about it, head over to the [extensive documentation](https://wearepixel.com.au/docs/inlay/v1/introduction).
+Let clients edit their Laravel site without letting them break it.
 
-Supported Laravel versions: 11, 12, and 13. Requires PHP 8.2+, and Livewire `^4.0` for the admin.
+You build the sections of a page in Blade, with your own CSS. The people who run the site arrange those sections, change the content, preview the real page and publish it. Every published version is kept, and can be restored.
 
-> Inlay is pre-1.0. The public API is the current, intended shape, but this is not yet a stable release.
+Full documentation is at [wearepixel.com.au/docs/inlay](https://wearepixel.com.au/docs/inlay/v1/introduction).
+
+## How it works
+
+Declare what an editor can change at the top of an ordinary Blade file:
+
+```blade
+{{-- resources/views/inlay/sections/feature.blade.php --}}
+<?php
+
+use WeArePixel\Inlay\Schema\Settings;
+use WeArePixel\Inlay\SingleFile\Section;
+
+section(
+    Section::make('feature')
+        ->name('Feature')
+        ->settings(Settings::make()
+            ->text('heading')->label('Heading')->default('Why it matters')
+            ->richtext('body')->label('Body')->default('<p>Start here.</p>'))
+);
+?>
+<section class="py-24">
+    <h2 class="text-4xl font-semibold">{{ $heading }}</h2>
+    {{ $body }}
+</section>
+```
+
+"Feature" is now in the section picker. An editor can add it to any page and change its heading and body, and nothing else about it.
+
+## Is it for you?
+
+Use it when you have a Laravel app with a designed frontend, and someone who is not a developer needs to change its pages.
+
+- It works in an app you already have. There is no theme, and it adds no CSS or JavaScript to your public pages.
+- It does not generate markup. The HTML is yours, so an editor cannot break the layout.
+- The admin runs on Livewire and can sit inside your own admin layout. Published pages do not need Livewire.
+
+It is not a full CMS. It has no media library, menu builder, scheduled publishing or translated content. If your admin is built in Filament, a page builder made for Filament may suit you better.
+
+> Laravel Inlay is pre-1.0 and its API can still change.
+
+## Requirements
+
+- PHP 8.3+
+- Laravel 12 or 13
+- Livewire 4, for the admin
 
 ## Installation
 
 ```bash
-composer require wearepixel/inlay "livewire/livewire:^4.0"
+composer require wearepixel/laravel-inlay "livewire/livewire:^4.0"
 php artisan inlay:install
 npm run build
 php artisan inlay:doctor
 ```
 
-`inlay:install` detects your stack, wires the routes, views and admin guard, and can copy a starter kit of sections. In an existing project, `php artisan inlay:import resources/views/about.blade.php` turns a page you already have into editable sections. Then visit `/inlay/pages`.
+`inlay:install` detects your stack, wires the routes, views and admin guard, and can copy a starter kit of sections in Tailwind, Bootstrap or plain CSS. Then visit `/inlay/pages`.
 
-## Documentation
+To turn a page you already have into editable sections:
 
-Full documentation - sections and blocks, settings, starter kits, page definitions, routing, site settings, importing Blade pages, customising the admin and the MCP server - is available at [wearepixel.com.au/docs/inlay](https://wearepixel.com.au/docs/inlay/v1/introduction).
+```bash
+php artisan inlay:import resources/views/about.blade.php
+```
 
 ## Development setup
 
 ```bash
-git clone <this repository>
-cd inlay
+git clone https://github.com/wearepixel/laravel-inlay.git
+cd laravel-inlay
 composer install
 ```
 
@@ -56,4 +103,4 @@ There is no build step. The admin's CSS and JavaScript (`resources/dist/inlay.cs
 
 ## License
 
-The MIT License (MIT).
+The MIT License (MIT). See [LICENSE](LICENSE).

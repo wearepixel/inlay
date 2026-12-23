@@ -9,8 +9,7 @@ use Attribute;
 /**
  * Optional class-level metadata a developer attaches to an InlaySection so
  * the admin's section picker can group, search, and describe it without
- * any hardcoded per-section logic - docs/v1-implementation-specification.md
- * "Page Definitions" / section registration. A section with no
+ * any hardcoded per-section logic. A section with no
  * #[SectionMeta] still registers and renders normally; the picker falls
  * back to a name derived from its slug and an "Uncategorised" group.
  */

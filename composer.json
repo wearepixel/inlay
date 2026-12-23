@@ -1,20 +1,28 @@
 {
-  "name": "wearepixel/inlay",
-  "description": "Inlay - a Laravel-native visual composition layer for existing applications.",
+  "name": "wearepixel/laravel-inlay",
+  "description": "Let clients edit their Laravel site without letting them break it. Pages built from your own Blade sections.",
+  "keywords": [
+    "laravel",
+    "page-builder",
+    "cms",
+    "blade",
+    "livewire",
+    "content-editor"
+  ],
+  "homepage": "https://github.com/wearepixel/laravel-inlay",
   "type": "library",
   "license": "MIT",
   "require": {
-    "php": "^8.2",
-    "illuminate/support": "^11.0|^12.0|^13.0",
-    "illuminate/database": "^11.0|^12.0|^13.0",
+    "php": "^8.3",
+    "laravel/framework": "^12.0|^13.0",
     "symfony/html-sanitizer": "^7.1|^8.0"
   },
   "require-dev": {
-    "orchestra/testbench": "^9.0|^10.0|^11.0",
-    "pestphp/pest": "^5.0",
+    "orchestra/testbench": "^10.0|^11.0",
+    "pestphp/pest": "^4.0|^5.0",
     "mockery/mockery": "^1.6",
     "laravel/pint": "^1.17",
-    "pestphp/pest-plugin-browser": "^5.0",
+    "pestphp/pest-plugin-browser": "^4.0|^5.0",
     "larastan/larastan": "^3.10",
     "livewire/livewire": "^4.0",
     "laravel/mcp": "^1.1",
@@ -25,7 +33,7 @@
   },
   "suggest": {
     "livewire/livewire": "Required to use Inlay's packaged administration interface (^4.0).",
-    "laravel/mcp": "Required for Inlay's MCP tools, so AI agents can compose and preview pages (^1.1, Laravel 12+).",
+    "laravel/mcp": "Required for Inlay's MCP tools, so AI agents can compose and preview pages (^1.1).",
     "spatie/browsershot": "Enables desktop and mobile screenshots in the inlay-preview-page MCP tool (^5.0)."
   },
   "autoload": {
